@@ -1,0 +1,29 @@
+<?php
+
+session_start();
+define('BASE_PATH', dirname(__DIR__));
+
+require BASE_PATH . '/config/database.php';
+require BASE_PATH . '/app/Core/Auth.php';
+require BASE_PATH . '/app/models/User.php';
+require BASE_PATH . '/app/Controller/AuthController.php';
+require BASE_PATH . '/app/Controller/AdminController.php';
+require BASE_PATH . '/app/Controller/UserController.php';
+
+
+$page = $_GET['page'] ?? ('login');
+
+switch($page) {
+    case 'login':
+        (new AuthController)->showLogin();
+        break;
+    case 'login-process':
+        (new AuthController)->loginProcess();
+        break;
+    case 'admin/dashboard':
+        Auth::requireRole('admin');
+        (new AdminController)->index();
+        break;
+    case 'home':
+        (new UserController)->index();
+}
