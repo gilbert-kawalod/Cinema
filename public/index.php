@@ -7,6 +7,7 @@ require BASE_PATH . '/config/database.php';
 require BASE_PATH . '/app/Core/Auth.php';
 require BASE_PATH . '/app/models/User.php';
 require BASE_PATH . '/app/Controller/AuthController.php';
+require BASE_PATH . '/app/Controller/RegisterController.php';
 require BASE_PATH . '/app/Controller/AdminController.php';
 require BASE_PATH . '/app/Controller/UserController.php';
 
@@ -19,6 +20,12 @@ switch($page) {
         break;
     case 'login-process':
         (new AuthController)->loginProcess();
+        break;
+    case 'register':
+        (new RegisterController)->showRegister();
+        break;
+    case 'register-process':
+        (new RegisterController)->registerProcess();
         break;
     case 'admin/dashboard':
         Auth::requireRole('admin');

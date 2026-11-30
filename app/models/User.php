@@ -2,6 +2,30 @@
 
 class User
 {
+    public function register(string $name, string $email, string $password, ?string $phone): bool
+    {
+        global $pdo;
+
+        try {
+            $stmt = $pdo->prepare(
+                'INSERT INTO users (nama, email, password, no_hp) VALUES (?, ?, ?, ?)'
+            );
+            $stmt->execute([
+                $name,
+                $email,
+                password_hash($password, PASSWORD_BCRYPT),
+                $phone,
+            ]);
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000' && (int) ($e->errorInfo[1] ?? 0) === 1062) {
+                return false;
+            }
+            throw $e;
+        }
+
+        return true;
+    }
+
     public function authenticate(string $identifier, string $password): ?array
     {
         global $pdo;
