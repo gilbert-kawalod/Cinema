@@ -13,6 +13,6 @@
     <main class="booking-page">
         <?php require BASE_PATH . '/app/Views/user/booking-modal.php'; ?>
     </main>
-    <script src="assets/js/booking.js" defer></script>
+    <script src="assets/js/booking.js?v=<?= filemtime(BASE_PATH . '/public/assets/js/booking.js') ?>" defer></script>
 </body>
 </html>

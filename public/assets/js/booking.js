@@ -1,11 +1,54 @@
 let previousFocus = null;
 let loadingBooking = false;
+let exitConfirmationPreviousFocus = null;
 
 const closeBookingModal = () => {
     document.querySelector('[data-booking-overlay]')?.remove();
     document.body.classList.remove('booking-open');
     previousFocus?.focus();
     previousFocus = null;
+};
+
+const requiresBookingExitConfirmation = (overlay) => {
+    return ['seats', 'payment'].includes(overlay?.dataset.bookingStage);
+};
+
+const showBookingExitConfirmation = (overlay) => {
+    if (overlay.querySelector('[data-booking-exit-confirmation]')) {
+        return;
+    }
+
+    const template = document.createElement('template');
+    template.innerHTML = `
+        <div class="booking-exit-confirmation" data-booking-exit-confirmation>
+            <section class="booking-exit-dialog" role="alertdialog" aria-labelledby="booking-exit-title" aria-describedby="booking-exit-message">
+                <h2 id="booking-exit-title">Keluar dari pemesanan?</h2>
+                <p id="booking-exit-message">Proses booking ini akan ditutup.</p>
+                <footer>
+                    <button type="button" data-booking-exit-dismiss>Lanjut booking</button>
+                    <button type="button" data-booking-exit-confirm>Keluar</button>
+                </footer>
+            </section>
+        </div>`;
+    const confirmation = template.content.firstElementChild;
+    overlay.append(confirmation);
+    exitConfirmationPreviousFocus = document.activeElement;
+    confirmation.querySelector('[data-booking-exit-dismiss]').focus();
+};
+
+const dismissBookingExitConfirmation = () => {
+    document.querySelector('[data-booking-exit-confirmation]')?.remove();
+    exitConfirmationPreviousFocus?.focus();
+    exitConfirmationPreviousFocus = null;
+};
+
+const exitBooking = () => {
+    exitConfirmationPreviousFocus = null;
+    if (document.body.hasAttribute('data-booking-standalone')) {
+        window.location.assign('index.php?page=home');
+    } else {
+        closeBookingModal();
+    }
 };
 
 const fetchBookingOverlay = async (url, options = {}) => {
@@ -95,6 +138,19 @@ const updateSeatSummary = (modal) => {
 };
 
 document.addEventListener('click', async (event) => {
+    const exitConfirmation = event.target.closest('[data-booking-exit-confirmation]');
+    if (exitConfirmation) {
+        if (
+            event.target === exitConfirmation
+            || event.target.closest('[data-booking-exit-dismiss]')
+        ) {
+            dismissBookingExitConfirmation();
+        } else if (event.target.closest('[data-booking-exit-confirm]')) {
+            exitBooking();
+        }
+        return;
+    }
+
     const closeLink = event.target.closest('[data-booking-close]');
     const overlay = event.target.closest('[data-booking-overlay]');
     const backLink = event.target.closest('[data-booking-back]');
@@ -102,16 +158,21 @@ document.addEventListener('click', async (event) => {
     const bookingLink = event.target.closest('a[href*="page=booking"]');
 
     if (closeLink) {
-        if (document.body.hasAttribute('data-booking-standalone')) {
-            return;
-        }
         event.preventDefault();
-        closeBookingModal();
+        if (requiresBookingExitConfirmation(overlay)) {
+            showBookingExitConfirmation(overlay);
+        } else {
+            exitBooking();
+        }
         return;
     }
 
     if (overlay && event.target === overlay) {
-        closeBookingModal();
+        if (requiresBookingExitConfirmation(overlay)) {
+            showBookingExitConfirmation(overlay);
+        } else {
+            exitBooking();
+        }
         return;
     }
 
@@ -219,21 +280,43 @@ document.addEventListener('change', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
-    const modal = document.querySelector('[data-booking-overlay] .booking-modal');
+    const overlay = document.querySelector('[data-booking-overlay]');
+    const modal = overlay?.querySelector('.booking-modal');
     if (!modal) {
         return;
     }
 
     if (event.key === 'Escape') {
-        if (document.body.hasAttribute('data-booking-standalone')) {
-            window.location.assign('index.php?page=home');
+        if (overlay.querySelector('[data-booking-exit-confirmation]')) {
+            event.preventDefault();
+            dismissBookingExitConfirmation();
+            return;
+        }
+        event.preventDefault();
+        if (requiresBookingExitConfirmation(overlay)) {
+            showBookingExitConfirmation(overlay);
         } else {
-            closeBookingModal();
+            exitBooking();
         }
         return;
     }
 
     if (event.key === 'Tab') {
+        const exitDialog = overlay.querySelector('[data-booking-exit-confirmation] .booking-exit-dialog');
+        if (exitDialog) {
+            const buttons = exitDialog.querySelectorAll('button');
+            const firstButton = buttons[0];
+            const lastButton = buttons[buttons.length - 1];
+            if (event.shiftKey && document.activeElement === firstButton) {
+                event.preventDefault();
+                lastButton.focus();
+            } else if (!event.shiftKey && document.activeElement === lastButton) {
+                event.preventDefault();
+                firstButton.focus();
+            }
+            return;
+        }
+
         const focusableElements = modal.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled)');
         const firstElement = focusableElements[0];
         const lastElement = focusableElements[focusableElements.length - 1];

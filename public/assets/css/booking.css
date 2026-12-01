@@ -44,6 +44,67 @@ body.booking-open {
     box-shadow: 0 20px 60px rgb(0 0 0 / 28%);
 }
 
+.booking-exit-confirmation {
+    position: fixed;
+    z-index: 30;
+    inset: 0;
+    display: grid;
+    padding: 16px;
+    background: rgb(8 15 27 / 62%);
+    place-items: center;
+}
+
+.booking-exit-dialog {
+    width: min(100%, 360px);
+    padding: 22px;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 16px 48px rgb(0 0 0 / 24%);
+}
+
+.booking-exit-dialog h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.booking-exit-dialog p {
+    margin: 0;
+    color: #626a75;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.booking-exit-dialog footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.booking-exit-dialog button {
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid #d9dde4;
+    border-radius: 4px;
+    color: #252b34;
+    background: #fff;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.booking-exit-dialog button[data-booking-exit-confirm] {
+    border-color: #0b418f;
+    color: #fff;
+    background: #0b418f;
+}
+
+.booking-exit-dialog button:focus-visible {
+    outline: 2px solid #0b418f;
+    outline-offset: 2px;
+}
+
 .booking-header,
 .booking-footer {
     display: flex;

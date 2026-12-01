@@ -103,6 +103,6 @@
     </main>
 
     <script src="assets/js/home.js" defer></script>
-    <script src="assets/js/booking.js" defer></script>
+    <script src="assets/js/booking.js?v=<?= filemtime(BASE_PATH . '/public/assets/js/booking.js') ?>" defer></script>
 </body>
 </html>
