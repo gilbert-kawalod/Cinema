@@ -9,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/navbar.css">
     <link rel="stylesheet" href="assets/css/home.css">
+    <link rel="stylesheet" href="assets/css/booking.css">
 </head>
 <body>
     <?php
@@ -63,7 +64,7 @@
                             <?php if ($details !== []): ?>
                                 <p class="film-details"><?= htmlspecialchars(implode(' · ', $details), ENT_QUOTES, 'UTF-8') ?></p>
                             <?php endif; ?>
-                            <a class="booking-link" href="index.php?page=login">Pesan Sekarang</a>
+                            <a class="booking-link" href="index.php?page=booking&amp;film_id=<?= (int) $film['id'] ?>">Pesan Sekarang</a>
                         </div>
                     </article>
                 <?php endforeach; ?>
@@ -108,7 +109,7 @@
                                              loading="lazy">
                                     <?php endif; ?>
                                     <?php if ($filmSection['showBooking']): ?>
-                                        <a class="film-card-action" href="index.php?page=login">Pesan Sekarang</a>
+                                        <a class="film-card-action" href="index.php?page=booking&amp;film_id=<?= (int) $film['id'] ?>">Pesan Sekarang</a>
                                     <?php endif; ?>
                                 </div>
                                 <h3><?= htmlspecialchars($film['judul'], ENT_QUOTES, 'UTF-8') ?></h3>
@@ -121,5 +122,6 @@
     </main>
 
     <script src="assets/js/home.js" defer></script>
+    <script src="assets/js/booking.js" defer></script>
 </body>
 </html>

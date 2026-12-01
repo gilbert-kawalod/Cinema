@@ -7,10 +7,12 @@ require BASE_PATH . '/config/database.php';
 require BASE_PATH . '/app/Core/Auth.php';
 require BASE_PATH . '/app/models/User.php';
 require BASE_PATH . '/app/models/Film.php';
+require BASE_PATH . '/app/models/Booking.php';
 require BASE_PATH . '/app/Controller/AuthController.php';
 require BASE_PATH . '/app/Controller/RegisterController.php';
 require BASE_PATH . '/app/Controller/AdminController.php';
 require BASE_PATH . '/app/Controller/UserController.php';
+require BASE_PATH . '/app/Controller/BookingController.php';
 
 
 $page = $_GET['page'] ?? ('login');
@@ -28,10 +30,23 @@ switch($page) {
     case 'register-process':
         (new RegisterController)->registerProcess();
         break;
+    case 'logout':
+        Auth::requireLogin();
+        (new AuthController)->logout();
+        break;
     case 'admin/dashboard':
         Auth::requireRole('admin');
         (new AdminController)->index();
         break;
+    case 'booking':
+        Auth::requireLogin();
+        (new BookingController)->index();
+        break;
+    case 'history':
+        Auth::requireRole('user');
+        (new BookingController)->history();
+        break;
     case 'home':
         (new UserController)->index();
+        break;
 }

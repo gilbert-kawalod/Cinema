@@ -1,0 +1,24 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    color: #171717;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+}
+
+.history-content {
+    width: min(100% - 48px, 960px);
+    margin: 40px auto;
+}
+
+.history-item {
+    padding: 16px 0;
+    border-bottom: 1px solid #dedede;
+}
+
+.history-item h2,
+.history-item p {
+    margin: 0 0 8px;
+}

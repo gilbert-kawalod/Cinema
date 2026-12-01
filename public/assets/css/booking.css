@@ -1,0 +1,609 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    color: #171717;
+    background: #101725;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+}
+
+body.booking-open {
+    overflow: hidden;
+}
+
+.booking-overlay,
+.booking-page {
+    display: grid;
+    padding: 32px 16px;
+    background: rgb(8 15 27 / 76%);
+    place-items: center;
+}
+
+.booking-overlay {
+    position: fixed;
+    z-index: 20;
+    inset: 0;
+    overflow-y: auto;
+}
+
+.booking-page {
+    min-height: 100vh;
+}
+
+.booking-modal {
+    width: min(100%, 700px);
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    padding: 28px;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 20px 60px rgb(0 0 0 / 28%);
+}
+
+.booking-header,
+.booking-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.booking-header {
+    margin-bottom: 22px;
+}
+
+.booking-header h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.booking-close {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+    color: #5c6470;
+    font-size: 28px;
+    line-height: 1;
+    text-decoration: none;
+    place-items: center;
+}
+
+.booking-close:hover,
+.booking-close:focus-visible {
+    color: #0b418f;
+    background: #f0f3f8;
+}
+
+.film-summary {
+    display: flex;
+    gap: 20px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #e6e8ec;
+}
+
+.booking-modal .film-poster {
+    flex: 0 0 112px;
+    width: 112px;
+    height: 158px;
+    border-radius: 4px;
+    background: #e7e9ed;
+    object-fit: cover;
+}
+
+.film-info {
+    align-self: flex-start;
+}
+
+.film-info h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.film-meta {
+    margin: 0 0 10px;
+    color: #626a75;
+    font-size: 13px;
+}
+
+.film-synopsis {
+    max-width: 580px;
+    margin: 0;
+    color: #454c56;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.schedule-form {
+    padding-top: 20px;
+}
+
+.section-title {
+    margin: 0 0 16px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.schedule-dates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 8px;
+    row-gap: 16px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.schedule-date {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.schedule-date legend {
+    margin-bottom: 10px;
+    color: #343a44;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.showtime-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.showtime-option {
+    position: relative;
+    cursor: pointer;
+}
+
+.showtime-option input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.showtime-option-content {
+    display: grid;
+    min-width: 116px;
+    gap: 4px;
+    padding: 10px 12px;
+    border: 1px solid #d9dde4;
+    border-radius: 4px;
+    color: #252b34;
+    font-size: 12px;
+}
+
+.showtime-option-content strong {
+    font-size: 14px;
+}
+
+.showtime-option-content span:not(.showtime-price) {
+    color: #626a75;
+}
+
+.showtime-price {
+    color: #0b418f;
+    font-weight: 600;
+}
+
+.showtime-option input:checked + .showtime-option-content {
+    border-color: #0b418f;
+    background: #f0f5fc;
+    box-shadow: 0 0 0 1px #0b418f;
+}
+
+.showtime-option input:focus-visible + .showtime-option-content {
+    outline: 2px solid #0b418f;
+    outline-offset: 2px;
+}
+
+.empty-schedule {
+    margin: 0;
+    padding: 16px;
+    border-radius: 4px;
+    color: #626a75;
+    background: #f5f6f8;
+    font-size: 13px;
+}
+
+.seat-booking {
+    padding-top: 20px;
+}
+
+.seat-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    align-items: start;
+    gap: 18px;
+}
+
+.seat-picker .section-title {
+    margin-bottom: 12px;
+}
+
+.seat-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+    color: #626a75;
+    font-size: 11px;
+}
+
+.seat-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.seat-legend-icon {
+    width: 12px;
+    height: 12px;
+    border: 1px solid #cbd2dc;
+    border-radius: 3px;
+    background: #fff;
+}
+
+.seat-legend-icon.is-selected {
+    border-color: #0b418f;
+    background: #0b418f;
+}
+
+.seat-legend-icon.is-occupied {
+    border-color: #aab1bb;
+    background: #d7dbe1;
+}
+
+.screen-label {
+    width: 72%;
+    margin: 0 auto 18px;
+    padding: 6px;
+    border-radius: 0 0 50% 50%;
+    color: #626a75;
+    background: #e9edf3;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-align: center;
+}
+
+.seat-map {
+    display: grid;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 0 2px 6px;
+}
+
+.seat-row {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr) 14px;
+    align-items: center;
+    gap: 5px;
+}
+
+.seat-row-label {
+    color: #626a75;
+    font-size: 10px;
+    text-align: center;
+}
+
+.seat-row-seats {
+    display: grid;
+    grid-template-columns: repeat(var(--seat-columns), minmax(0, 1fr));
+    gap: 4px;
+}
+
+.seat-option {
+    position: relative;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.seat-option input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.seat-number {
+    display: grid;
+    min-height: 25px;
+    border: 1px solid #cbd2dc;
+    border-radius: 4px 4px 2px 2px;
+    color: #454c56;
+    background: #fff;
+    font-size: 9px;
+    place-items: center;
+}
+
+.seat-option input:checked + .seat-number {
+    border-color: #0b418f;
+    color: #fff;
+    background: #0b418f;
+}
+
+.seat-option input:focus-visible + .seat-number {
+    outline: 2px solid #0b418f;
+    outline-offset: 2px;
+}
+
+.seat-option.is-occupied {
+    cursor: not-allowed;
+}
+
+.seat-option.is-occupied .seat-number {
+    border-color: #d7dbe1;
+    color: #8b929c;
+    background: #d7dbe1;
+}
+
+.booking-summary {
+    padding: 16px;
+    border-radius: 4px;
+    background: #f5f6f8;
+}
+
+.booking-summary h2 {
+    margin: 0 0 14px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.summary-details,
+.summary-total {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 10px;
+    margin: 0;
+    font-size: 11px;
+}
+
+.summary-details dt,
+.summary-total dt {
+    color: #626a75;
+}
+
+.summary-details dd,
+.summary-total dd {
+    margin: 0;
+    font-weight: 500;
+    text-align: right;
+}
+
+.summary-seat-selection {
+    margin: 14px 0;
+    padding: 12px 0;
+    border-top: 1px solid #e0e3e8;
+    border-bottom: 1px solid #e0e3e8;
+}
+
+.summary-seat-selection h3 {
+    margin: 0 0 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.summary-seat-selection p {
+    margin: 0;
+    color: #454c56;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.summary-seat-selection .seat-count {
+    margin-top: 5px;
+    color: #626a75;
+}
+
+.summary-total dd[data-seat-total] {
+    color: #0b418f;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.confirmation-step {
+    padding-top: 20px;
+}
+
+.confirmation-intro {
+    margin: 0 0 14px;
+    color: #626a75;
+    font-size: 13px;
+}
+
+.confirmation-card {
+    display: flex;
+    gap: 18px;
+    padding: 16px;
+    border: 1px solid #e6e8ec;
+    border-radius: 4px;
+}
+
+.booking-modal .confirmation-card .film-poster {
+    flex: 0 0 90px;
+    width: 90px;
+    height: 135px;
+}
+
+.confirmation-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.confirmation-content h2 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.confirmation-content .film-meta {
+    margin-bottom: 14px;
+}
+
+.confirmation-details {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 8px 18px;
+    margin: 0;
+    font-size: 12px;
+}
+
+.confirmation-details dt {
+    color: #626a75;
+}
+
+.confirmation-details dd {
+    margin: 0;
+    font-weight: 500;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.confirmation-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #e6e8ec;
+    font-size: 13px;
+}
+
+.confirmation-total strong {
+    color: #0b418f;
+    font-size: 16px;
+}
+
+.booking-footer {
+    justify-content: flex-end;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #e6e8ec;
+}
+
+.seat-booking-footer {
+    justify-content: space-between;
+}
+
+.confirmation-footer {
+    justify-content: space-between;
+}
+
+.back-link {
+    color: #0b418f;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.back-link:hover,
+.back-link:focus-visible {
+    text-decoration: underline;
+}
+
+.next-button {
+    min-width: 112px;
+    padding: 11px 18px;
+    border: 0;
+    border-radius: 4px;
+    color: #fff;
+    background: #0b418f;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.next-button:disabled {
+    background: #aab4c3;
+    cursor: not-allowed;
+}
+
+.next-button:not(:disabled):hover,
+.next-button:not(:disabled):focus-visible {
+    background: #083574;
+}
+
+.booking-notice {
+    margin: 10px 0 0;
+    color: #626a75;
+    font-size: 12px;
+    text-align: right;
+}
+
+@media (max-width: 600px) {
+    .booking-overlay,
+    .booking-page {
+        padding: 12px;
+    }
+
+    .booking-modal {
+        max-height: calc(100vh - 24px);
+        padding: 20px 16px;
+    }
+
+    .film-summary {
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .booking-modal .film-poster {
+        flex-basis: 88px;
+        width: 88px;
+        height: 124px;
+    }
+
+    .film-info h2 {
+        font-size: 17px;
+    }
+
+    .film-synopsis {
+        font-size: 12px;
+    }
+
+    .showtime-options {
+        gap: 8px;
+    }
+
+    .showtime-option-content {
+        min-width: 102px;
+        padding: 9px;
+    }
+
+    .seat-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .seat-row-seats {
+        gap: 3px;
+    }
+
+    .seat-number {
+        min-height: 23px;
+        font-size: 8px;
+    }
+
+    .confirmation-card {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .booking-modal .confirmation-card .film-poster {
+        flex-basis: 72px;
+        width: 72px;
+        height: 108px;
+    }
+
+    .confirmation-details {
+        gap: 7px 10px;
+        font-size: 11px;
+    }
+}
