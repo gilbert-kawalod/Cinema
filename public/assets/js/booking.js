@@ -8,16 +8,20 @@ const closeBookingModal = () => {
     previousFocus = null;
 };
 
-const fetchBookingOverlay = async (url) => {
+const fetchBookingOverlay = async (url, options = {}) => {
     const response = await fetch(url, {
-        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        ...options,
+        headers: {
+            ...options.headers,
+            'X-Requested-With': 'XMLHttpRequest',
+        },
     });
     const responseUrl = new URL(response.url);
     if (responseUrl.searchParams.get('page') !== 'booking') {
         window.location.assign(response.url);
         return null;
     }
-    if (!response.ok) {
+    if (!response.ok && ![400, 409].includes(response.status)) {
         throw new Error(`Booking request failed: ${response.status}`);
     }
 
@@ -32,6 +36,17 @@ const fetchBookingOverlay = async (url) => {
     return overlayElement;
 };
 
+const replaceBookingOverlay = (overlayElement) => {
+    const currentOverlay = document.querySelector('[data-booking-overlay]');
+    if (currentOverlay) {
+        currentOverlay.replaceWith(overlayElement);
+    } else {
+        document.body.append(overlayElement);
+    }
+    document.body.classList.add('booking-open');
+    overlayElement.querySelector('.booking-modal').focus();
+};
+
 const navigateBookingStage = async (url) => {
     if (loadingBooking) {
         return;
@@ -44,17 +59,10 @@ const navigateBookingStage = async (url) => {
             return;
         }
 
-        const currentOverlay = document.querySelector('[data-booking-overlay]');
-        if (currentOverlay) {
-            currentOverlay.replaceWith(overlayElement);
-        } else {
-            document.body.append(overlayElement);
-        }
-        document.body.classList.add('booking-open');
+        replaceBookingOverlay(overlayElement);
         if (overlayElement.dataset.bookingStage === 'seats') {
             updateSeatSummary(overlayElement.querySelector('.booking-modal'));
         }
-        overlayElement.querySelector('.booking-modal').focus();
     } catch (error) {
         console.error('Unable to load booking step.', error);
         window.location.assign(url);
@@ -137,15 +145,12 @@ document.addEventListener('click', async (event) => {
                 return;
             }
 
-            const confirmationUrl = new URL(buildBookingUrl(bookingOverlay.dataset.filmId, {
-                step: 'confirmation',
+            const paymentUrl = new URL(buildBookingUrl(bookingOverlay.dataset.filmId, {
+                step: 'payment',
                 showtime_id: bookingOverlay.dataset.showtimeId,
             }));
-            selectedSeats.forEach((seat) => confirmationUrl.searchParams.append('seats[]', seat.value));
-            await navigateBookingStage(confirmationUrl.href);
-        } else {
-            modal.querySelector('[data-booking-notice]').textContent =
-                'Pemesanan belum disimpan. Tahap pembayaran belum tersedia.';
+            selectedSeats.forEach((seat) => paymentUrl.searchParams.append('seats[]', seat.value));
+            await navigateBookingStage(paymentUrl.href);
         }
         return;
     }
@@ -165,6 +170,38 @@ document.addEventListener('click', async (event) => {
     event.preventDefault();
     previousFocus = bookingLink;
     await navigateBookingStage(bookingLink.href);
+});
+
+document.addEventListener('submit', async (event) => {
+    const paymentForm = event.target.closest('[data-payment-form]');
+    if (!paymentForm) {
+        return;
+    }
+
+    event.preventDefault();
+    if (loadingBooking) {
+        return;
+    }
+
+    loadingBooking = true;
+    const submitButton = paymentForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+
+    try {
+        const overlayElement = await fetchBookingOverlay(paymentForm.action, {
+            method: 'POST',
+            body: new FormData(paymentForm),
+        });
+        if (overlayElement) {
+            replaceBookingOverlay(overlayElement);
+        }
+    } catch (error) {
+        console.error('Unable to complete simulated payment.', error);
+        paymentForm.querySelector('[data-payment-error]').textContent =
+            'Status pembayaran tidak dapat dipastikan. Periksa riwayat booking sebelum mencoba lagi.';
+    } finally {
+        loadingBooking = false;
+    }
 });
 
 document.addEventListener('change', (event) => {

@@ -77,7 +77,7 @@ $columnCount = (int) $showtime['jumlah_kolom'];
             class="back-link"
             href="index.php?page=booking&amp;film_id=<?= (int) $film['id'] ?>&amp;showtime_id=<?= (int) $showtime['id'] ?>"
             data-booking-back>
-            Ubah jadwal
+            Kembali
         </a>
         <button class="next-button" type="button" disabled data-booking-next>Lanjut</button>
     </footer>

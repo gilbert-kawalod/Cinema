@@ -21,20 +21,28 @@ $filmDetails = array_filter([
     <section class="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-title" tabindex="-1">
         <header class="booking-header">
             <h1 id="booking-title">
-                <?= $bookingStep === 'seats' ? 'Pilih kursi' : ($bookingStep === 'confirmation' ? 'Konfirmasi booking' : 'Pesan tiket') ?>
+                <?= match ($bookingStep) {
+                    'seats' => 'Pilih kursi',
+                    'payment' => 'Pembayaran',
+                    'complete' => 'Pembayaran berhasil',
+                    default => 'Pesan tiket',
+                } ?>
             </h1>
             <a class="booking-close" href="index.php?page=home" aria-label="Tutup booking" data-booking-close>&times;</a>
         </header>
 
         <?php if ($bookingStep === 'seats'): ?>
             <?php require BASE_PATH . '/app/Views/user/booking-seats.php'; ?>
-        <?php elseif ($bookingStep === 'confirmation'): ?>
-            <?php require BASE_PATH . '/app/Views/user/booking-confirmation.php'; ?>
+        <?php elseif ($bookingStep === 'payment'): ?>
+            <?php require BASE_PATH . '/app/Views/user/booking-payment.php'; ?>
+        <?php elseif ($bookingStep === 'complete'): ?>
+            <?php require BASE_PATH . '/app/Views/user/booking-complete.php'; ?>
         <?php else: ?>
             <div class="film-summary">
+                <?php $poster = ImageResolver::resolve($film['poster']); ?>
                 <img
                     class="film-poster"
-                    src="<?= htmlspecialchars($film['poster'], ENT_QUOTES, 'UTF-8') ?>"
+                    src="<?= htmlspecialchars($poster, ENT_QUOTES, 'UTF-8') ?>"
                     alt="<?= htmlspecialchars('Poster ' . $film['judul'], ENT_QUOTES, 'UTF-8') ?>">
                 <div class="film-info">
                     <h2><?= htmlspecialchars($film['judul'], ENT_QUOTES, 'UTF-8') ?></h2>

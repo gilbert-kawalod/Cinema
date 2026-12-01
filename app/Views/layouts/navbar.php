@@ -11,7 +11,6 @@
         <div class="nav-menu" id="primary-navigation">
             <div class="primary-nav">
                 <a href="index.php?page=home" aria-current="page">Home</a>
-                <a href="#films">Films</a>
                 <a href="#about-us">About Us</a>
             </div>
 
