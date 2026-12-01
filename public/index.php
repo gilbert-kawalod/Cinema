@@ -1,8 +1,8 @@
 <?php
-
+ 
 session_start();
 define('BASE_PATH', dirname(__DIR__));
-
+ 
 require BASE_PATH . '/config/database.php';
 require BASE_PATH . '/app/Core/Auth.php';
 require BASE_PATH . '/app/models/User.php';
@@ -13,10 +13,10 @@ require BASE_PATH . '/app/Controller/RegisterController.php';
 require BASE_PATH . '/app/Controller/AdminController.php';
 require BASE_PATH . '/app/Controller/UserController.php';
 require BASE_PATH . '/app/Controller/BookingController.php';
-
-
+ 
+ 
 $page = $_GET['page'] ?? ('login');
-
+ 
 switch($page) {
     case 'login':
         (new AuthController)->showLogin();
@@ -48,5 +48,8 @@ switch($page) {
         break;
     case 'home':
         (new UserController)->index();
+        break;
+    case 'about':
+        require BASE_PATH . '/app/Views/user/about.php';
         break;
 }

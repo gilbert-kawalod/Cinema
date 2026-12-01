@@ -1,0 +1,241 @@
+* {
+    box-sizing: border-box;
+}
+ 
+html {
+    scroll-behavior: smooth;
+}
+ 
+body {
+    min-width: 320px;
+    margin: 0;
+    color: #171717;
+    background: #fff;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+}
+ 
+.about-article {
+    width: min(100% - 48px, 760px);
+    margin: 0 auto;
+    padding: 32px 0 56px;
+}
+ 
+.about-breadcrumb {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    color: #626a75;
+    font-size: 13px;
+}
+ 
+.about-breadcrumb a {
+    color: #0b418f;
+    text-decoration: none;
+}
+ 
+.about-breadcrumb a:hover,
+.about-breadcrumb a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+ 
+.about-article h1 {
+    margin: 0 0 14px;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+ 
+.about-article p,
+.about-article li {
+    color: #454c56;
+    font-size: 15px;
+    line-height: 1.7;
+}
+ 
+.about-article p {
+    margin: 0 0 14px;
+}
+ 
+.about-article a {
+    color: #0b418f;
+}
+ 
+.about-links {
+    margin: 0 0 32px;
+    padding-left: 20px;
+}
+ 
+.about-links li {
+    margin-bottom: 4px;
+}
+ 
+.about-block {
+    padding-top: 28px;
+    border-top: 1px solid #e6e8ec;
+    margin-top: 28px;
+    scroll-margin-top: 16px;
+}
+ 
+.about-block h2 {
+    margin: 0 0 12px;
+    font-size: 22px;
+    font-weight: 600;
+}
+ 
+.about-block h3 {
+    margin: 22px 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+}
+ 
+.about-steps {
+    margin: 0 0 8px;
+    padding-left: 22px;
+}
+ 
+.about-top {
+    display: inline-block;
+    margin-top: 18px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+}
+ 
+.about-top:hover,
+.about-top:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+ 
+.about-help {
+    padding: 48px 0;
+    background: #f5f6f8;
+    scroll-margin-top: 0;
+}
+ 
+.about-help-inner {
+    width: min(100% - 48px, 760px);
+    margin: 0 auto;
+}
+ 
+.about-help h2 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 600;
+}
+ 
+.about-help-inner > p {
+    margin: 0 0 22px;
+    color: #626a75;
+    font-size: 15px;
+}
+ 
+.about-help-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+ 
+.about-help-card {
+    padding: 22px;
+    border: 1px solid #e6e8ec;
+    border-radius: 8px;
+    background: #fff;
+}
+ 
+.about-help-card h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 600;
+}
+ 
+.about-help-card p {
+    margin: 0 0 16px;
+    color: #626a75;
+    font-size: 14px;
+    line-height: 1.6;
+}
+ 
+.about-help-card dl {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    font-size: 14px;
+}
+ 
+.about-help-card dt {
+    margin-top: 10px;
+    color: #626a75;
+    font-size: 12px;
+}
+ 
+.about-help-card dt:first-child {
+    margin-top: 0;
+}
+ 
+.about-help-card dd {
+    margin: 0;
+    color: #252b34;
+    font-weight: 500;
+}
+ 
+.about-help-card a:not(.about-button) {
+    color: #0b418f;
+    text-decoration: none;
+}
+ 
+.about-help-card a:not(.about-button):hover,
+.about-help-card a:not(.about-button):focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+ 
+.about-button {
+    display: inline-block;
+    min-width: 112px;
+    padding: 11px 18px;
+    border-radius: 4px;
+    color: #fff;
+    background: #0b418f;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+ 
+.about-button:hover,
+.about-button:focus-visible {
+    background: #083574;
+}
+ 
+.about-footer {
+    padding: 22px 16px;
+    color: rgb(255 255 255 / 70%);
+    background: #101725;
+    font-size: 13px;
+    text-align: center;
+}
+ 
+.about-footer p {
+    margin: 0;
+}
+ 
+@media (max-width: 680px) {
+    .about-article,
+    .about-help-inner {
+        width: calc(100% - 32px);
+    }
+ 
+    .about-article {
+        padding: 24px 0 40px;
+    }
+ 
+    .about-article h1 {
+        font-size: 26px;
+    }
+ 
+    .about-help-grid {
+        grid-template-columns: 1fr;
+    }
+}

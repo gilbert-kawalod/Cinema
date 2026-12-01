@@ -1,3 +1,4 @@
+<?php $currentPage = $_GET['page'] ?? 'home'; ?>
 <header class="site-header">
     <nav class="navbar-inner" aria-label="Navigasi utama">
         <a class="brand" href="index.php?page=home" aria-label="Moviplex - Home">
@@ -10,9 +11,9 @@
 
         <div class="nav-menu" id="primary-navigation">
             <div class="primary-nav">
-                <a href="index.php?page=home" aria-current="page">Home</a>
-                <a href="#films">Films</a>
-                <a href="#about-us">About Us</a>
+                <a href="index.php?page=home"<?= $currentPage === 'home' ? ' aria-current="page"' : '' ?>>Home</a>
+                <a href="index.php?page=home#films">Films</a>
+                <a href="index.php?page=about"<?= $currentPage === 'about' ? ' aria-current="page"' : '' ?>>About Us</a>
             </div>
 
             <div class="account-nav">
