@@ -6,6 +6,7 @@ define('BASE_PATH', dirname(__DIR__));
 require BASE_PATH . '/config/database.php';
 require BASE_PATH . '/app/Core/Auth.php';
 require BASE_PATH . '/app/models/User.php';
+require BASE_PATH . '/app/models/Film.php';
 require BASE_PATH . '/app/Controller/AuthController.php';
 require BASE_PATH . '/app/Controller/RegisterController.php';
 require BASE_PATH . '/app/Controller/AdminController.php';

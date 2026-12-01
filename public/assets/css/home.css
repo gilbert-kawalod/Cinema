@@ -1,0 +1,322 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    color: #fff;
+    background: #fff;
+    font-family: Inter, Arial, Helvetica, sans-serif;
+}
+
+.hero-carousel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: clamp(300px, 36vw, 520px);
+    color: #fff;
+    background: #d7d7d7;
+}
+
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 350ms ease, visibility 350ms ease;
+}
+
+.hero-slide.is-active {
+    visibility: visible;
+    opacity: 1;
+}
+
+.hero-image,
+.hero-vignette {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.hero-image {
+    z-index: -2;
+    object-fit: cover;
+}
+
+.hero-vignette {
+    z-index: -1;
+    background:
+        radial-gradient(ellipse at center, transparent 38%, rgb(0 0 0 / 22%) 100%),
+        linear-gradient(0deg, rgb(0 0 0 / 68%), transparent 58%),
+        linear-gradient(180deg, rgb(0 0 0 / 16%), transparent 32%);
+}
+
+.hero-content {
+    position: absolute;
+    right: 12%;
+    bottom: 70px;
+    left: 12%;
+    max-width: 720px;
+}
+
+.hero-content h1 {
+    margin: 0 0 5px;
+    font-size: clamp(22px, 2.2vw, 32px);
+    font-weight: 700;
+    line-height: 1.15;
+    text-transform: uppercase;
+}
+
+.film-details {
+    margin: 0 0 10px;
+    color: rgb(255 255 255 / 84%);
+    font-size: 14px;
+}
+
+.booking-link {
+    display: inline-block;
+    padding: 6px 10px;
+    border: 1px solid rgb(255 255 255 / 85%);
+    border-radius: 4px;
+    color: #fff;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.booking-link:hover,
+.booking-link:focus-visible {
+    color: #0b418f;
+    background: #fff;
+}
+
+.carousel-control {
+    position: absolute;
+    z-index: 1;
+    top: 46%;
+    display: grid;
+    width: 48px;
+    height: 56px;
+    padding: 12px;
+    border: 0;
+    color: #fff;
+    background: transparent;
+    cursor: pointer;
+    place-items: center;
+    transform: translateY(-50%);
+}
+
+.carousel-control:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -4px;
+}
+
+.carousel-control.previous {
+    left: 20px;
+}
+
+.carousel-control.next {
+    right: 20px;
+}
+
+.carousel-control svg {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.5;
+}
+
+.empty-carousel {
+    display: grid;
+    color: #333;
+    font-size: 16px;
+    place-items: center;
+}
+
+.film-carousel-section {
+    padding: 40px max(24px, calc((100% - 1200px) / 2));
+    color: #171717;
+    background: #fff;
+}
+
+.film-carousel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.film-carousel-header h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.film-carousel-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.film-carousel-control {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+    border: 1px solid #d5d5d5;
+    border-radius: 50%;
+    color: #171717;
+    background: #fff;
+    cursor: pointer;
+    place-items: center;
+}
+
+.film-carousel-control:focus-visible {
+    outline: 2px solid #0b418f;
+    outline-offset: 2px;
+}
+
+.film-carousel-control svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+
+.film-track {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+}
+
+.film-track::-webkit-scrollbar {
+    display: none;
+}
+
+.film-card {
+    flex: 0 0 clamp(200px, 18vw, 250px);
+}
+
+.film-poster {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 2 / 3;
+    border-radius: 4px;
+    background: #d7d7d7;
+}
+
+.film-poster img,
+.film-poster::after {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.film-poster img {
+    object-fit: cover;
+}
+
+.film-poster::after {
+    background: linear-gradient(0deg, rgb(0 0 0 / 58%), transparent 58%);
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease;
+}
+
+.film-card-action {
+    position: absolute;
+    z-index: 1;
+    right: 12px;
+    bottom: 14px;
+    left: 12px;
+    padding: 9px 6px;
+    border-radius: 4px;
+    color: #fff;
+    background: #0b418f;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(6px);
+    transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.film-card.has-booking:hover .film-poster::after,
+.film-card.has-booking:focus-within .film-poster::after,
+.film-card.has-booking:hover .film-card-action,
+.film-card.has-booking:focus-within .film-card-action {
+    opacity: 1;
+}
+
+.film-card.has-booking:hover .film-card-action,
+.film-card.has-booking:focus-within .film-card-action {
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.film-card h3 {
+    margin: 10px 0 0;
+    color: #171717;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+@media (max-width: 680px) {
+    .hero-carousel {
+        height: 390px;
+    }
+
+    .film-carousel-section {
+        padding: 32px 16px;
+    }
+
+    .film-card {
+        flex-basis: 150px;
+    }
+
+    .hero-content {
+        right: 18%;
+        bottom: 60px;
+        left: 18%;
+    }
+
+    .carousel-control.previous {
+        left: 4px;
+    }
+
+    .carousel-control.next {
+        right: 4px;
+    }
+}
+
+@media (hover: none) {
+    .film-card.has-booking .film-poster::after {
+        opacity: 1;
+    }
+
+    .film-card.has-booking .film-card-action {
+        opacity: 1;
+        pointer-events: auto;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
