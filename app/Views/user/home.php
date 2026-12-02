@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="<?= htmlspecialchars(APP_BASE_URL . '/', ENT_QUOTES, 'UTF-8') ?>">
     <title>Home | Moviplex</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,7 +46,7 @@
                             <?php if ($details !== []): ?>
                                 <p class="film-details"><?= htmlspecialchars(implode(' · ', $details), ENT_QUOTES, 'UTF-8') ?></p>
                             <?php endif; ?>
-                            <a class="booking-link" href="index.php?page=booking&amp;film_id=<?= (int) $film['id'] ?>">Pesan Sekarang</a>
+                            <a class="booking-link" href="booking?film_id=<?= (int) $film['id'] ?>">Pesan Sekarang</a>
                         </div>
                     </article>
                 <?php endforeach; ?>
@@ -90,7 +91,7 @@
                                              loading="lazy">
                                     <?php endif; ?>
                                     <?php if ($filmSection['showBooking']): ?>
-                                        <a class="film-card-action" href="index.php?page=booking&amp;film_id=<?= (int) $film['id'] ?>">Pesan Sekarang</a>
+                                        <a class="film-card-action" href="booking?film_id=<?= (int) $film['id'] ?>">Pesan Sekarang</a>
                                     <?php endif; ?>
                                 </div>
                                 <h3><?= htmlspecialchars($film['judul'], ENT_QUOTES, 'UTF-8') ?></h3>

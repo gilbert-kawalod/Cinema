@@ -45,7 +45,7 @@ const dismissBookingExitConfirmation = () => {
 const exitBooking = () => {
     exitConfirmationPreviousFocus = null;
     if (document.body.hasAttribute('data-booking-standalone')) {
-        window.location.assign('index.php?page=home');
+        window.location.assign(new URL('home', document.baseURI));
     } else {
         closeBookingModal();
     }
@@ -60,7 +60,7 @@ const fetchBookingOverlay = async (url, options = {}) => {
         },
     });
     const responseUrl = new URL(response.url);
-    if (responseUrl.searchParams.get('page') !== 'booking') {
+    if (!responseUrl.pathname.replace(/\/+$/, '').endsWith('/booking')) {
         window.location.assign(response.url);
         return null;
     }
@@ -115,8 +115,7 @@ const navigateBookingStage = async (url) => {
 };
 
 const buildBookingUrl = (filmId, params = {}) => {
-    const url = new URL('index.php', window.location.href);
-    url.searchParams.set('page', 'booking');
+    const url = new URL('booking', document.baseURI);
     url.searchParams.set('film_id', filmId);
     Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
     return url.href;
@@ -155,7 +154,7 @@ document.addEventListener('click', async (event) => {
     const overlay = event.target.closest('[data-booking-overlay]');
     const backLink = event.target.closest('[data-booking-back]');
     const nextButton = event.target.closest('[data-booking-next]');
-    const bookingLink = event.target.closest('a[href*="page=booking"]');
+    const bookingLink = event.target.closest('a[href^="booking"]');
 
     if (closeLink) {
         event.preventDefault();

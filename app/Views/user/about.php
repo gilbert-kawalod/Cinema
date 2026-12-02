@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="<?= htmlspecialchars(APP_BASE_URL . '/', ENT_QUOTES, 'UTF-8') ?>">
     <title>About Us | Moviplex</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +17,7 @@
     <main class="about-page" id="about-us">
         <article class="about-article">
             <nav class="about-breadcrumb" aria-label="Breadcrumb">
-                <a href="index.php?page=home">Home</a>
+                <a href="home">Home</a>
                 <span aria-hidden="true">/</span>
                 <span>About Us</span>
             </nav>
@@ -40,8 +41,8 @@
                 <h3>Apakah saya perlu akun?</h3>
                 <p>
                     Kamu bisa melihat daftar film tanpa akun. Untuk memesan tiket dan melihat riwayat
-                    pemesanan, silakan <a href="index.php?page=register">daftar</a> atau
-                    <a href="index.php?page=login">masuk</a> terlebih dahulu.
+                    pemesanan, silakan <a href="register">daftar</a> atau
+                    <a href="login">masuk</a> terlebih dahulu.
                 </p>
  
                 <a class="about-top" href="#top">Kembali ke atas</a>
@@ -50,7 +51,7 @@
             <section class="about-block" id="cara-memesan">
                 <h2>Bagaimana cara memesan tiket?</h2>
                 <ol class="about-steps">
-                    <li>Pilih film dari daftar <a href="index.php?page=home#now-showing">Sedang Tayang</a>.</li>
+                    <li>Pilih film dari daftar <a href="home#now-showing">Sedang Tayang</a>.</li>
                     <li>Pilih tanggal dan jam tayang.</li>
                     <li>Pilih kursi pada denah studio.</li>
                     <li>Periksa ringkasan pesanan, lalu konfirmasi.</li>

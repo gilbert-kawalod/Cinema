@@ -28,7 +28,7 @@ $filmDetails = array_filter([
                     default => 'Pesan tiket',
                 } ?>
             </h1>
-            <a class="booking-close" href="index.php?page=home" aria-label="Tutup booking" data-booking-close>&times;</a>
+            <a class="booking-close" href="home" aria-label="Tutup booking" data-booking-close>&times;</a>
         </header>
 
         <?php if ($bookingStep === 'seats'): ?>

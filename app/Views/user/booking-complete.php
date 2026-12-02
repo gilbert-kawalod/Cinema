@@ -31,5 +31,5 @@ $paymentLabels = [
         <dd>Rp<?= number_format((float) $bookingResult['total_harga'], 0, ',', '.') ?></dd>
     </dl>
 
-    <a class="home-button" href="index.php?page=home">Kembali ke beranda</a>
+    <a class="home-button" href="home">Kembali ke beranda</a>
 </section>

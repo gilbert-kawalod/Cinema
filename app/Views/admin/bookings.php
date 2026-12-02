@@ -5,9 +5,12 @@ $payment = ['transfer' => 'Transfer bank', 'qris' => 'QRIS', 'ewallet' => 'E-wal
 $statusLabel = ['paid' => 'Paid', 'cancelled' => 'Cancelled'];
 
 $url = static function (int $pageNumber) use ($search, $status): string {
-    $query = array_filter(['page' => 'admin/bookings', 'q' => $search, 'status' => $status, 'p' => $pageNumber > 1 ? $pageNumber : '']);
+    $query = array_filter(
+        ['q' => $search, 'status' => $status, 'p' => $pageNumber > 1 ? $pageNumber : ''],
+        static fn ($value): bool => $value !== ''
+    );
 
-    return 'index.php?' . http_build_query($query);
+    return 'admin/bookings' . ($query === [] ? '' : '?' . http_build_query($query));
 };
 ?>
 <section class="admin-page">
@@ -38,8 +41,7 @@ $url = static function (int $pageNumber) use ($search, $status): string {
     </div>
 
     <section class="admin-card admin-table-card">
-        <form class="admin-filter" method="GET" action="index.php">
-            <input type="hidden" name="page" value="admin/bookings">
+        <form class="admin-filter" method="GET" action="admin/bookings">
             <input type="search" name="q" value="<?= $e($search) ?>" placeholder="Cari kode booking, nama, atau email" maxlength="100" aria-label="Cari pemesanan">
             <select name="status" aria-label="Filter status">
                 <option value="">Semua status</option>
@@ -48,7 +50,7 @@ $url = static function (int $pageNumber) use ($search, $status): string {
             </select>
             <button class="admin-button" type="submit">Cari</button>
             <?php if ($search !== '' || $status !== ''): ?>
-                <a class="admin-button is-ghost" href="index.php?page=admin/bookings">Reset</a>
+                <a class="admin-button is-ghost" href="admin/bookings">Reset</a>
             <?php endif; ?>
         </form>
 
@@ -86,7 +88,7 @@ $url = static function (int $pageNumber) use ($search, $status): string {
                                 <td><span class="admin-status is-<?= $e($b['status']) ?>"><?= $e($statusLabel[$b['status']]) ?></span></td>
                                 <td>
                                     <?php if ($b['status'] === 'paid' && (int) $b['belum_tayang'] === 1): ?>
-                                        <form method="POST" action="index.php?page=admin/booking-cancel"
+                                        <form method="POST" action="admin/booking-cancel"
                                               onsubmit="return confirm('Batalkan pemesanan <?= $e($b['kode_booking']) ?>?');">
                                             <input type="hidden" name="csrf_token" value="<?= $e(Auth::csrfToken()) ?>">
                                             <input type="hidden" name="id" value="<?= (int) $b['id'] ?>">

@@ -34,12 +34,12 @@ class AuthController
                 $_SESSION['user'] = $account;
 
                 $destination = $account['role'] === 'admin' ? 'admin/dashboard' : 'home';
-                header('Location: index.php?page=' . $destination);
+                header('Location: ' . APP_BASE_URL . '/' . $destination);
                 exit;
             }
         }
 
-        header('Location: index.php?page=login');
+        header('Location: ' . APP_BASE_URL . '/login');
         exit;
     }
 
@@ -70,7 +70,7 @@ class AuthController
         }
 
         session_destroy();
-        header('Location: index.php?page=home');
+        header('Location: ' . APP_BASE_URL . '/home');
         exit;
     }
 }

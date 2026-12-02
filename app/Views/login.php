@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="<?= htmlspecialchars(APP_BASE_URL . '/', ENT_QUOTES, 'UTF-8') ?>">
     <title>Login</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,7 +30,7 @@
                 <?php unset($_SESSION['register-success']); ?>
             <?php endif; ?>
  
-            <form class="auth-form" method="POST" action="index.php?page=login-process">
+            <form class="auth-form" method="POST" action="login-process">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Auth::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                 <label class="form-field">Email
                     <input type="text" name="identifier" autocomplete="username" required>
@@ -40,7 +41,7 @@
                 <button class="auth-button" type="submit">Masuk</button>
             </form>
  
-            <p class="auth-switch">Belum punya akun? <a href="index.php?page=register">Daftar</a></p>
+            <p class="auth-switch">Belum punya akun? <a href="register">Daftar</a></p>
         </section>
     </main>
     <script src="assets/js/home.js"></script>

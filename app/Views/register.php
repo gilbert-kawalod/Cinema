@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="<?= htmlspecialchars(APP_BASE_URL . '/', ENT_QUOTES, 'UTF-8') ?>">
     <title>Daftar</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +26,7 @@
                 <?php unset($_SESSION['register-error']); ?>
             <?php endif; ?>
  
-            <form class="auth-form" method="POST" action="index.php?page=register-process">
+            <form class="auth-form" method="POST" action="register-process">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Auth::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                 <label class="form-field">Nama
                     <input type="text" name="nama" maxlength="100" autocomplete="name" required>
@@ -46,7 +47,7 @@
                 <button class="auth-button" type="submit">Daftar</button>
             </form>
  
-            <p class="auth-switch">Sudah punya akun? <a href="index.php?page=login">Masuk</a></p>
+            <p class="auth-switch">Sudah punya akun? <a href="login">Masuk</a></p>
         </section>
     </main>
     <script src="assets/js/home.js"></script>

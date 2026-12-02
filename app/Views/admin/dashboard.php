@@ -104,7 +104,7 @@ $bookingLabel = ['paid' => 'Paid', 'cancelled' => 'Cancelled'];
     <section class="admin-card admin-table-card">
         <div class="admin-card-head">
             <h2>Pemesanan terbaru</h2>
-            <a href="index.php?page=admin/bookings">Lihat semua</a>
+            <a href="admin/bookings">Lihat semua</a>
         </div>
         <?php if ($recentBookings === []): ?>
             <p>Belum ada pemesanan.</p>

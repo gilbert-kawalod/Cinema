@@ -44,6 +44,6 @@ class ImageResolver
             return '';
         }
 
-        return '../uploads/films/' . rawurlencode($filename);
+        return APP_BASE_URL . '/uploads/films/' . rawurlencode($filename);
     }
 }

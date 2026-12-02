@@ -26,7 +26,7 @@ class Auth{
     public static function requireLogin(): void
     {
         if (!self::check()) {
-            header('Location: index.php?page=login');
+            header('Location: ' . APP_BASE_URL . '/login');
             exit;
         }
     }

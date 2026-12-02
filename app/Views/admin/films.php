@@ -17,7 +17,7 @@ $bannerPreview = $filmEdit !== null ? ImageResolver::resolve($filmEdit['banner']
 
     <section class="admin-card admin-manage-section">
         <h2><?= $filmEdit !== null ? 'Ubah film' : 'Tambah film' ?></h2>
-        <form class="admin-manage-form" method="POST" enctype="multipart/form-data" action="index.php?page=admin/films">
+        <form class="admin-manage-form" method="POST" enctype="multipart/form-data" action="admin/films">
             <input type="hidden" name="csrf_token" value="<?= $e(Auth::csrfToken()) ?>">
             <input type="hidden" name="action" value="save_film">
             <?php if ($filmEdit !== null): ?>
@@ -76,7 +76,7 @@ $bannerPreview = $filmEdit !== null ? ImageResolver::resolve($filmEdit['banner']
             <div class="admin-form-actions">
                 <button class="admin-button" type="submit"><?= $filmEdit !== null ? 'Simpan perubahan' : 'Tambah film' ?></button>
                 <?php if ($filmEdit !== null): ?>
-                    <a class="admin-button is-ghost" href="index.php?page=admin/films">Batal edit</a>
+                    <a class="admin-button is-ghost" href="admin/films">Batal edit</a>
                 <?php endif; ?>
             </div>
         </form>
@@ -99,8 +99,8 @@ $bannerPreview = $filmEdit !== null ? ImageResolver::resolve($filmEdit['banner']
                                 <td><?= (int) $film['jadwal_count'] ?></td>
                                 <td>
                                     <div class="admin-row-actions">
-                                        <a class="admin-button is-small" href="index.php?page=admin/films&amp;edit_film=<?= (int) $film['id'] ?>">Edit</a>
-                                        <form method="POST" action="index.php?page=admin/films"
+                                        <a class="admin-button is-small" href="admin/films?edit_film=<?= (int) $film['id'] ?>">Edit</a>
+                                        <form method="POST" action="admin/films"
                                               onsubmit="return confirm('Hapus film beserta jadwalnya? Penghapusan dibatalkan jika masih ada pemesanan.');">
                                             <input type="hidden" name="csrf_token" value="<?= $e(Auth::csrfToken()) ?>">
                                             <input type="hidden" name="action" value="delete_film">

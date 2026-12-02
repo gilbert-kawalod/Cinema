@@ -1,18 +1,18 @@
 <?php
 $backQuery = $paymentScheduleUnavailable
-    ? http_build_query(['page' => 'booking', 'film_id' => (int) $film['id']])
+    ? http_build_query(['film_id' => (int) $film['id']])
     : http_build_query([
-        'page' => 'booking',
         'film_id' => (int) $film['id'],
         'step' => 'seats',
         'showtime_id' => (int) $showtime['id'],
         'seats' => $selectedSeats,
     ]);
+$backUrl = 'booking' . ($backQuery !== '' ? '?' . $backQuery : '');
 ?>
 <form
     class="payment-form"
     method="POST"
-    action="index.php?page=booking&amp;film_id=<?= (int) $film['id'] ?>&amp;step=payment"
+    action="booking?film_id=<?= (int) $film['id'] ?>&amp;step=payment"
     data-payment-form>
     <?php if ($paymentError !== null): ?>
         <p class="payment-error" role="alert" data-payment-error><?= htmlspecialchars($paymentError, ENT_QUOTES, 'UTF-8') ?></p>
@@ -83,7 +83,7 @@ $backQuery = $paymentScheduleUnavailable
     <footer class="booking-footer payment-footer">
         <a
             class="back-link"
-            href="index.php?<?= htmlspecialchars($backQuery, ENT_QUOTES, 'UTF-8') ?>"
+            href="<?= htmlspecialchars($backUrl, ENT_QUOTES, 'UTF-8') ?>"
             data-booking-back>
             Kembali
         </a>

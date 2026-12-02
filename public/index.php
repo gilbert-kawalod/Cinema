@@ -2,6 +2,9 @@
  
 session_start();
 define('BASE_PATH', dirname(__DIR__));
+$publicDirectory = dirname(str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/public/index.php'));
+$applicationDirectory = dirname($publicDirectory);
+define('APP_BASE_URL', $applicationDirectory === '/' ? '' : rtrim($applicationDirectory, '/'));
  
 require BASE_PATH . '/config/database.php';
 require BASE_PATH . '/app/Core/Auth.php';
@@ -77,5 +80,9 @@ switch($page) {
         break;
     case 'about':
         require BASE_PATH . '/app/Views/user/about.php';
+        break;
+    default:
+        http_response_code(404);
+        echo 'Halaman tidak ditemukan.';
         break;
 }

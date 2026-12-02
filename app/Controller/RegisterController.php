@@ -65,7 +65,7 @@ class RegisterController
 
         unset($_SESSION['csrf_token']);
         $_SESSION['register-success'] = 'Pendaftaran berhasil. Silakan login.';
-        header('Location: index.php?page=login');
+        header('Location: ' . APP_BASE_URL . '/login');
         exit;
     }
 
@@ -78,7 +78,7 @@ class RegisterController
     private function redirectWithError(string $message): void
     {
         $_SESSION['register-error'] = $message;
-        header('Location: index.php?page=register');
+        header('Location: ' . APP_BASE_URL . '/register');
         exit;
     }
 }

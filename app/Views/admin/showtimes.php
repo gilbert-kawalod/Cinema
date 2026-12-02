@@ -15,7 +15,7 @@
         <?php if ($films === [] || $rooms === []): ?>
             <p class="admin-note">Untuk membuat jadwal, dibutuhkan minimal satu film berstatus Sedang tayang dan satu studio.</p>
         <?php endif; ?>
-        <form class="admin-manage-form" method="POST" action="index.php?page=admin/showtimes<?= $dateFilter !== null ? '&amp;tanggal=' . $e($dateFilter) : '' ?>">
+        <form class="admin-manage-form" method="POST" action="admin/showtimes<?= $dateFilter !== null ? '?tanggal=' . $e($dateFilter) : '' ?>">
             <input type="hidden" name="csrf_token" value="<?= $e(Auth::csrfToken()) ?>">
             <input type="hidden" name="action" value="save_showtime">
             <?php if ($showtimeEdit !== null): ?>
@@ -58,7 +58,7 @@
                     <?= $showtimeEdit !== null ? 'Simpan perubahan' : 'Tambah jadwal' ?>
                 </button>
                 <?php if ($showtimeEdit !== null): ?>
-                    <a class="admin-button is-ghost" href="index.php?page=admin/showtimes">Batal edit</a>
+                    <a class="admin-button is-ghost" href="admin/showtimes">Batal edit</a>
                 <?php endif; ?>
             </div>
         </form>
@@ -68,12 +68,11 @@
         <div class="admin-card-head">
             <h2>Daftar jadwal</h2>
         </div>
-        <form class="admin-filter" method="GET" action="index.php">
-            <input type="hidden" name="page" value="admin/showtimes">
+        <form class="admin-filter" method="GET" action="admin/showtimes">
             <input type="date" name="tanggal" min="<?= $e($today) ?>" value="<?= $e($dateFilter ?? '') ?>" aria-label="Filter tanggal jadwal">
             <button class="admin-button" type="submit">Filter</button>
             <?php if ($dateFilter !== null): ?>
-                <a class="admin-button is-ghost" href="index.php?page=admin/showtimes">Semua tanggal</a>
+                <a class="admin-button is-ghost" href="admin/showtimes">Semua tanggal</a>
             <?php endif; ?>
         </form>
 
@@ -100,9 +99,9 @@
                                         <?php if ($hasBookings): ?>
                                             <button class="admin-button is-small" type="button" disabled title="Jadwal sudah memiliki pemesanan.">Edit</button>
                                         <?php else: ?>
-                                            <a class="admin-button is-small" href="index.php?page=admin/showtimes&amp;edit_showtime=<?= (int) $showtime['id'] ?><?= $dateFilter !== null ? '&amp;tanggal=' . $e($dateFilter) : '' ?>">Edit</a>
+                                            <a class="admin-button is-small" href="admin/showtimes?edit_showtime=<?= (int) $showtime['id'] ?><?= $dateFilter !== null ? '&amp;tanggal=' . $e($dateFilter) : '' ?>">Edit</a>
                                         <?php endif; ?>
-                                        <form method="POST" action="index.php?page=admin/showtimes<?= $dateFilter !== null ? '&amp;tanggal=' . $e($dateFilter) : '' ?>"
+                                        <form method="POST" action="admin/showtimes<?= $dateFilter !== null ? '?tanggal=' . $e($dateFilter) : '' ?>"
                                               onsubmit="return confirm('Nonaktifkan jadwal ini? Riwayat pemesanan tetap tersimpan.');">
                                             <input type="hidden" name="csrf_token" value="<?= $e(Auth::csrfToken()) ?>">
                                             <input type="hidden" name="action" value="delete_showtime">

@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="<?= htmlspecialchars(APP_BASE_URL . '/', ENT_QUOTES, 'UTF-8') ?>">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?> - Moviplex Admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,29 +13,29 @@
 <body>
     <div class="admin-shell">
         <aside class="admin-sidebar">
-            <a class="admin-brand" href="index.php?page=admin/dashboard">
-                <img src="../moviplex_logo_white.png" alt="Moviplex">
+            <a class="admin-brand" href="admin/dashboard">
+                <img src="uploads/moviplex_logo_white.png" alt="Moviplex">
             </a>
 
             <nav class="admin-nav" aria-label="Navigasi admin">
-                <a href="index.php?page=admin/dashboard"<?= $activePage === 'dashboard' ? ' aria-current="page"' : '' ?>>
+                <a href="admin/dashboard"<?= $activePage === 'dashboard' ? ' aria-current="page"' : '' ?>>
                     Dashboard
                 </a>
-                <a href="index.php?page=admin/films"<?= $activePage === 'films' ? ' aria-current="page"' : '' ?>>
+                <a href="admin/films"<?= $activePage === 'films' ? ' aria-current="page"' : '' ?>>
                     Film
                 </a>
-                <a href="index.php?page=admin/showtimes"<?= $activePage === 'showtimes' ? ' aria-current="page"' : '' ?>>
+                <a href="admin/showtimes"<?= $activePage === 'showtimes' ? ' aria-current="page"' : '' ?>>
                     Jadwal
                 </a>
-                <a href="index.php?page=admin/studios"<?= $activePage === 'studios' ? ' aria-current="page"' : '' ?>>
+                <a href="admin/studios"<?= $activePage === 'studios' ? ' aria-current="page"' : '' ?>>
                     Studio
                 </a>
-                <a href="index.php?page=admin/bookings"<?= $activePage === 'bookings' ? ' aria-current="page"' : '' ?>>
+                <a href="admin/bookings"<?= $activePage === 'bookings' ? ' aria-current="page"' : '' ?>>
                     Pemesanan
                 </a>
             </nav>
 
-            <form class="admin-logout-form" method="POST" action="index.php?page=logout">
+            <form class="admin-logout-form" method="POST" action="logout">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(Auth::csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                 <button class="admin-logout" type="submit">Logout</button>
             </form>

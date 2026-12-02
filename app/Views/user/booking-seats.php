@@ -75,7 +75,7 @@ $columnCount = (int) $showtime['jumlah_kolom'];
     <footer class="booking-footer seat-booking-footer">
         <a
             class="back-link"
-            href="index.php?page=booking&amp;film_id=<?= (int) $film['id'] ?>&amp;showtime_id=<?= (int) $showtime['id'] ?>"
+            href="booking?film_id=<?= (int) $film['id'] ?>&amp;showtime_id=<?= (int) $showtime['id'] ?>"
             data-booking-back>
             Kembali
         </a>

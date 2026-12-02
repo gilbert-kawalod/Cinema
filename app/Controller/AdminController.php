@@ -27,7 +27,7 @@ class AdminController
 
     public function manage(): void
     {
-        header('Location: index.php?page=admin/films');
+        header('Location: ' . APP_BASE_URL . '/admin/films');
         exit;
     }
 
@@ -176,10 +176,10 @@ class AdminController
         ];
         $_SESSION['admin_flash'] = $messages[$result];
 
-        $back = is_string($_POST['back'] ?? null) && str_starts_with($_POST['back'], 'index.php?page=admin/bookings')
+        $back = is_string($_POST['back'] ?? null) && str_starts_with($_POST['back'], 'admin/bookings')
             ? $_POST['back']
-            : 'index.php?page=admin/bookings';
-        header('Location: ' . $back);
+            : 'admin/bookings';
+        header('Location: ' . APP_BASE_URL . '/' . $back);
         exit;
     }
 
@@ -596,9 +596,9 @@ class AdminController
     ): void
     {
         $_SESSION['admin_flash'] = [$level, $message];
-        $location = 'index.php?page=admin/' . $section;
+        $location = APP_BASE_URL . '/admin/' . $section;
         if ($section === 'showtimes' && $dateFilter !== null) {
-            $location .= '&tanggal=' . rawurlencode($dateFilter);
+            $location .= '?tanggal=' . rawurlencode($dateFilter);
         }
         header('Location: ' . $location);
         exit;

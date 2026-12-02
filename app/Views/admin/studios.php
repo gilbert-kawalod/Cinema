@@ -12,7 +12,7 @@
 
     <section class="admin-card admin-manage-section">
         <h2><?= $roomEdit !== null ? 'Ubah studio' : 'Tambah studio' ?></h2>
-        <form class="admin-manage-form" method="POST" action="index.php?page=admin/studios">
+        <form class="admin-manage-form" method="POST" action="admin/studios">
             <input type="hidden" name="csrf_token" value="<?= $e(Auth::csrfToken()) ?>">
             <input type="hidden" name="action" value="save_room">
             <?php if ($roomEdit !== null): ?>
@@ -36,7 +36,7 @@
             <div class="admin-form-actions">
                 <button class="admin-button" type="submit"><?= $roomEdit !== null ? 'Simpan perubahan' : 'Tambah studio' ?></button>
                 <?php if ($roomEdit !== null): ?>
-                    <a class="admin-button is-ghost" href="index.php?page=admin/studios">Batal edit</a>
+                    <a class="admin-button is-ghost" href="admin/studios">Batal edit</a>
                 <?php endif; ?>
             </div>
         </form>
@@ -59,8 +59,8 @@
                                 <td><?= (int) $room['jadwal_count'] ?></td>
                                 <td>
                                     <div class="admin-row-actions">
-                                        <a class="admin-button is-small" href="index.php?page=admin/studios&amp;edit_room=<?= (int) $room['id'] ?>">Edit</a>
-                                        <form method="POST" action="index.php?page=admin/studios"
+                                        <a class="admin-button is-small" href="admin/studios?edit_room=<?= (int) $room['id'] ?>">Edit</a>
+                                        <form method="POST" action="admin/studios"
                                               onsubmit="return confirm('Hapus studio ini?');">
                                             <input type="hidden" name="csrf_token" value="<?= $e(Auth::csrfToken()) ?>">
                                             <input type="hidden" name="action" value="delete_room">
