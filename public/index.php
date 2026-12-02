@@ -9,6 +9,7 @@ require BASE_PATH . '/app/Core/ImageResolver.php';
 require BASE_PATH . '/app/models/User.php';
 require BASE_PATH . '/app/models/Film.php';
 require BASE_PATH . '/app/models/Booking.php';
+require BASE_PATH . '/app/models/Admin.php';
 require BASE_PATH . '/app/Controller/AuthController.php';
 require BASE_PATH . '/app/Controller/RegisterController.php';
 require BASE_PATH . '/app/Controller/AdminController.php';
@@ -38,6 +39,14 @@ switch($page) {
     case 'admin/dashboard':
         Auth::requireRole('admin');
         (new AdminController)->index();
+        break;
+    case 'admin/manage':
+        Auth::requireRole('admin');
+        (new AdminController)->manage();
+        break;
+    case 'admin/bookings':
+        Auth::requireRole('admin');
+        (new AdminController)->bookings();
         break;
     case 'booking':
         Auth::requireLogin();
