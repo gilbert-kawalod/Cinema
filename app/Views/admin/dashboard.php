@@ -1,11 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
-</head>
-<body>
-    <p1>ini manager</p1>
-</body>
-</html>
+<section class="admin-page">
+    <h1>Dashboard</h1>
+    <p class="admin-intro">Ringkasan aktivitas bioskop akan ditampilkan di sini.</p>
+
+    <div class="admin-card-grid">
+        <article class="admin-card">
+            <h2>Film</h2>
+            <p>Data film belum terhubung.</p>
+        </article>
+        <article class="admin-card">
+            <h2>Jadwal Tayang</h2>
+            <p>Data jadwal belum terhubung.</p>
+        </article>
+        <article class="admin-card">
+            <h2>Pemesanan</h2>
+            <p>Data pemesanan belum terhubung.</p>
+        </article>
+    </div>
+</section>

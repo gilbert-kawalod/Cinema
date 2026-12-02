@@ -2,6 +2,13 @@
 
 class BookingController
 {
+    private const PAYMENT_METHODS = [
+        'transfer' => 'Transfer bank',
+        'qris' => 'QRIS',
+        'ewallet' => 'E-wallet',
+        'tunai' => 'Tunai',
+    ];
+
     public function index(): void
     {
         $filmId = filter_var($_GET['film_id'] ?? null, FILTER_VALIDATE_INT);
@@ -11,9 +18,22 @@ class BookingController
         }
 
         $bookingStep = $_GET['step'] ?? 'schedule';
-        if (!in_array($bookingStep, ['schedule', 'seats', 'confirmation'], true)) {
+        $requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+        if (!in_array($bookingStep, ['schedule', 'seats', 'payment'], true)) {
             http_response_code(400);
             exit('Tahap pemesanan tidak valid.');
+        }
+        if (!in_array($requestMethod, ['GET', 'POST'], true)) {
+            http_response_code(405);
+            exit('Metode request tidak valid.');
+        }
+        if ($requestMethod === 'POST' && $bookingStep !== 'payment') {
+            http_response_code(405);
+            exit('Metode request tidak valid.');
+        }
+        if ($requestMethod === 'POST' && !Auth::verifyCsrfToken($_POST['csrf_token'] ?? null)) {
+            http_response_code(403);
+            exit('Sesi tidak valid. Muat ulang halaman pembayaran.');
         }
 
         $filmModel = new Film();
@@ -28,9 +48,16 @@ class BookingController
         $showtimesByDate = [];
         $occupiedSeats = [];
         $showtime = null;
+        $paymentMethod = null;
+        $paymentMethods = self::PAYMENT_METHODS;
+        $paymentError = null;
+        $paymentUnavailable = false;
+        $paymentScheduleUnavailable = false;
+        $bookingResult = null;
 
-        if ($bookingStep === 'seats' || $bookingStep === 'confirmation') {
-            $selectedShowtimeId = filter_var($_GET['showtime_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($bookingStep === 'seats' || $bookingStep === 'payment') {
+            $requestData = $requestMethod === 'POST' ? $_POST : $_GET;
+            $selectedShowtimeId = filter_var($requestData['showtime_id'] ?? null, FILTER_VALIDATE_INT);
             if (!is_int($selectedShowtimeId) || $selectedShowtimeId < 1) {
                 http_response_code(400);
                 exit('Jadwal tidak valid.');
@@ -44,9 +71,9 @@ class BookingController
             }
 
             $selectedSeats = $this->parseSeatSelection(
-                $_GET['seats'] ?? null,
+                $requestData['seats'] ?? null,
                 $showtime,
-                $bookingStep === 'confirmation'
+                $bookingStep === 'payment'
             );
             if ($selectedSeats === null) {
                 http_response_code(400);
@@ -59,13 +86,46 @@ class BookingController
                 $selectedSeats,
                 static fn (string $seatCode): bool => isset($occupiedSeatLookup[$seatCode])
             );
-            if ($bookingStep === 'confirmation' && $seatConflict !== []) {
-                http_response_code(409);
-                exit('Salah satu kursi sudah terisi. Silakan pilih kursi lain.');
-            }
-
             if ($bookingStep === 'seats') {
                 $selectedSeats = array_values(array_diff($selectedSeats, $occupiedSeats));
+            } else {
+                $paymentUnavailable = $seatConflict !== [];
+                if ($paymentUnavailable) {
+                    $paymentError = 'Salah satu kursi sudah terisi. Kembali dan pilih kursi lain.';
+                    http_response_code(409);
+                }
+
+                if ($requestMethod === 'POST' && !$paymentUnavailable) {
+                    $requestedMethod = $_POST['payment_method'] ?? null;
+                    if (!is_string($requestedMethod) || !array_key_exists($requestedMethod, $paymentMethods)) {
+                        $paymentError = 'Pilih metode pembayaran yang tersedia.';
+                        http_response_code(400);
+                    } else {
+                        $paymentMethod = $requestedMethod;
+                    }
+
+                    if (!$paymentUnavailable && $paymentError === null) {
+                        try {
+                            $bookingResult = $bookingModel->createPaidBooking(
+                                (int) $_SESSION['user']['id'],
+                                $filmId,
+                                $selectedShowtimeId,
+                                $selectedSeats,
+                                $paymentMethod
+                            );
+                            $bookingStep = 'complete';
+                        } catch (BookingSeatConflictException $error) {
+                            $paymentUnavailable = true;
+                            $paymentError = 'Salah satu kursi baru saja dipesan. Kembali dan pilih kursi lain.';
+                            http_response_code(409);
+                        } catch (BookingScheduleUnavailableException $error) {
+                            $paymentUnavailable = true;
+                            $paymentScheduleUnavailable = true;
+                            $paymentError = 'Jadwal ini sudah tidak tersedia. Silakan pilih jadwal lain.';
+                            http_response_code(409);
+                        }
+                    }
+                }
             }
         } else {
             $showtimes = $filmModel->findShowtimes($filmId);
@@ -83,6 +143,8 @@ class BookingController
                 }
             }
         }
+
+        $paymentTotal = $showtime === null ? 0 : (float) $showtime['harga'] * count($selectedSeats);
 
         if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest') {
             require BASE_PATH . '/app/Views/user/booking-modal.php';

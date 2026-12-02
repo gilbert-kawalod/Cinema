@@ -9,29 +9,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/navbar.css">
     <link rel="stylesheet" href="assets/css/home.css">
-    <link rel="stylesheet" href="assets/css/booking.css">
+    <link rel="stylesheet" href="assets/css/booking.css?v=<?= filemtime(BASE_PATH . '/public/assets/css/booking.css') ?>">
 </head>
 <body>
     <?php
-    $resolveImage = static function (?string $image): string {
-        if (!$image) {
-            return '';
-        }
-
-        $imageUrl = filter_var($image, FILTER_VALIDATE_URL) !== false
-            && in_array(strtolower((string) parse_url($image, PHP_URL_SCHEME)), ['http', 'https'], true);
-        if ($imageUrl) {
-            return $image;
-        }
-
-        $publicRoot = realpath(BASE_PATH . '/public');
-        $imagePath = realpath($publicRoot . DIRECTORY_SEPARATOR . ltrim($image, '/\\'));
-        if ($imagePath === false || strpos($imagePath, $publicRoot . DIRECTORY_SEPARATOR) !== 0) {
-            return '';
-        }
-
-        return $image;
-    };
     $filmSections = [
         ['id' => 'now-showing', 'title' => 'Sedang Tayang', 'films' => $films, 'showBooking' => true],
         ['id' => 'coming-soon', 'title' => 'Akan Datang', 'films' => $upcomingFilms, 'showBooking' => false],
@@ -43,7 +24,7 @@
         <?php if ($films !== []): ?>
             <section class="hero-carousel" id="films" aria-label="Film yang sedang tayang">
                 <?php foreach ($films as $index => $film): ?>
-                    <?php $image = $resolveImage($film['banner'] ?: $film['poster']); ?>
+                    <?php $image = ImageResolver::resolve($film['banner'] ?: $film['poster']); ?>
                     <article class="hero-slide<?= $index === 0 ? ' is-active' : '' ?>"
                              aria-hidden="<?= $index === 0 ? 'false' : 'true' ?>">
                         <?php if ($image !== ''): ?>
@@ -100,7 +81,7 @@
                     </div>
                     <div class="film-track" id="<?= $filmSection['id'] ?>-track" data-film-track>
                         <?php foreach ($filmSection['films'] as $film): ?>
-                            <?php $poster = $resolveImage($film['poster']); ?>
+                            <?php $poster = ImageResolver::resolve($film['poster']); ?>
                             <article class="film-card<?= $filmSection['showBooking'] ? ' has-booking' : '' ?>">
                                 <div class="film-poster">
                                     <?php if ($poster !== ''): ?>
@@ -122,6 +103,6 @@
     </main>
 
     <script src="assets/js/home.js" defer></script>
-    <script src="assets/js/booking.js" defer></script>
+    <script src="assets/js/booking.js?v=<?= filemtime(BASE_PATH . '/public/assets/js/booking.js') ?>" defer></script>
 </body>
 </html>

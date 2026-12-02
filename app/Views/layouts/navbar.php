@@ -11,9 +11,14 @@
 
         <div class="nav-menu" id="primary-navigation">
             <div class="primary-nav">
+<<<<<<< HEAD
                 <a href="index.php?page=home"<?= $currentPage === 'home' ? ' aria-current="page"' : '' ?>>Home</a>
                 <a href="index.php?page=home#films">Films</a>
                 <a href="index.php?page=about"<?= $currentPage === 'about' ? ' aria-current="page"' : '' ?>>About Us</a>
+=======
+                <a href="index.php?page=home" aria-current="page">Home</a>
+                <a href="#about-us">About Us</a>
+>>>>>>> 35276740599d4b9818acd4f0a6324ef5487197df
             </div>
 
             <div class="account-nav">

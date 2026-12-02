@@ -44,6 +44,67 @@ body.booking-open {
     box-shadow: 0 20px 60px rgb(0 0 0 / 28%);
 }
 
+.booking-exit-confirmation {
+    position: fixed;
+    z-index: 30;
+    inset: 0;
+    display: grid;
+    padding: 16px;
+    background: rgb(8 15 27 / 62%);
+    place-items: center;
+}
+
+.booking-exit-dialog {
+    width: min(100%, 360px);
+    padding: 22px;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 16px 48px rgb(0 0 0 / 24%);
+}
+
+.booking-exit-dialog h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.booking-exit-dialog p {
+    margin: 0;
+    color: #626a75;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.booking-exit-dialog footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.booking-exit-dialog button {
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid #d9dde4;
+    border-radius: 4px;
+    color: #252b34;
+    background: #fff;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.booking-exit-dialog button[data-booking-exit-confirm] {
+    border-color: #0b418f;
+    color: #fff;
+    background: #0b418f;
+}
+
+.booking-exit-dialog button:focus-visible {
+    outline: 2px solid #0b418f;
+    outline-offset: 2px;
+}
+
 .booking-header,
 .booking-footer {
     display: flex;
@@ -409,45 +470,6 @@ body.booking-open {
     font-weight: 700;
 }
 
-.confirmation-step {
-    padding-top: 20px;
-}
-
-.confirmation-intro {
-    margin: 0 0 14px;
-    color: #626a75;
-    font-size: 13px;
-}
-
-.confirmation-card {
-    display: flex;
-    gap: 18px;
-    padding: 16px;
-    border: 1px solid #e6e8ec;
-    border-radius: 4px;
-}
-
-.booking-modal .confirmation-card .film-poster {
-    flex: 0 0 90px;
-    width: 90px;
-    height: 135px;
-}
-
-.confirmation-content {
-    flex: 1;
-    min-width: 0;
-}
-
-.confirmation-content h2 {
-    margin: 0 0 6px;
-    font-size: 17px;
-    font-weight: 600;
-}
-
-.confirmation-content .film-meta {
-    margin-bottom: 14px;
-}
-
 .confirmation-details {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
@@ -467,21 +489,6 @@ body.booking-open {
     overflow-wrap: anywhere;
 }
 
-.confirmation-total {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 16px;
-    padding-top: 12px;
-    border-top: 1px solid #e6e8ec;
-    font-size: 13px;
-}
-
-.confirmation-total strong {
-    color: #0b418f;
-    font-size: 16px;
-}
-
 .booking-footer {
     justify-content: flex-end;
     margin-top: 24px;
@@ -493,8 +500,163 @@ body.booking-open {
     justify-content: space-between;
 }
 
-.confirmation-footer {
+.payment-form {
+    padding-top: 20px;
+}
+
+.payment-error {
+    margin: 0 0 12px;
+    color: #a12622;
+    font-size: 12px;
+}
+
+.payment-error:empty {
+    display: none;
+}
+
+.payment-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    align-items: start;
+    gap: 18px;
+}
+
+.payment-options {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.payment-options legend {
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 18px;
+}
+
+.payment-summary-column {
+    min-width: 0;
+}
+
+.payment-summary-title {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 18px;
+}
+
+.payment-option-list {
+    display: grid;
+    gap: 8px;
+}
+
+.payment-option {
+    position: relative;
+    cursor: pointer;
+}
+
+.payment-option input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.payment-option-card {
+    display: flex;
+    min-height: 54px;
+    align-items: center;
     justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid #d9dde4;
+    border-radius: 4px;
+}
+
+.payment-option-card strong {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.payment-option-card span {
+    color: #626a75;
+    font-size: 11px;
+    text-align: right;
+}
+
+.payment-option input:checked + .payment-option-card {
+    border-color: #0b418f;
+    background: #f0f5fc;
+    box-shadow: 0 0 0 1px #0b418f;
+}
+
+.payment-option input:focus-visible + .payment-option-card {
+    outline: 2px solid #0b418f;
+    outline-offset: 2px;
+}
+
+.payment-options:disabled .payment-option {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.payment-footer {
+    justify-content: space-between;
+}
+
+.booking-complete {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 8px 8px;
+    text-align: center;
+}
+
+.payment-success-icon {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    color: #fff;
+    background: #21865b;
+    font-size: 26px;
+    place-items: center;
+}
+
+.booking-complete h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+}
+
+.booking-complete > p {
+    margin: 0 0 20px;
+    color: #626a75;
+    font-size: 13px;
+}
+
+.booking-complete .confirmation-details {
+    padding: 16px;
+    border-radius: 4px;
+    background: #f5f6f8;
+    text-align: left;
+}
+
+.home-button {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 11px 18px;
+    border-radius: 4px;
+    color: #fff;
+    background: #0b418f;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.home-button:hover,
+.home-button:focus-visible {
+    background: #083574;
 }
 
 .back-link {
@@ -582,6 +744,10 @@ body.booking-open {
         grid-template-columns: 1fr;
     }
 
+    .payment-layout {
+        grid-template-columns: 1fr;
+    }
+
     .seat-row-seats {
         gap: 3px;
     }
@@ -589,17 +755,6 @@ body.booking-open {
     .seat-number {
         min-height: 23px;
         font-size: 8px;
-    }
-
-    .confirmation-card {
-        gap: 12px;
-        padding: 12px;
-    }
-
-    .booking-modal .confirmation-card .film-poster {
-        flex-basis: 72px;
-        width: 72px;
-        height: 108px;
     }
 
     .confirmation-details {

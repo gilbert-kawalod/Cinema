@@ -25,7 +25,8 @@ class Film
             'SELECT jt.id, jt.tanggal, jt.jam_mulai, jt.harga, r.nama_ruangan
              FROM jadwal_tayang jt
              JOIN ruangan r ON r.id = jt.ruangan_id
-             WHERE jt.film_id = ? AND jt.tanggal >= CURDATE()
+             WHERE jt.film_id = ?
+               AND (jt.tanggal > CURDATE() OR (jt.tanggal = CURDATE() AND jt.jam_mulai > CURTIME()))
              ORDER BY jt.tanggal, jt.jam_mulai, r.nama_ruangan'
         );
         $stmt->execute([$filmId]);
