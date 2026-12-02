@@ -35,6 +35,7 @@ class Booking
                  JOIN films f ON f.id = jt.film_id
                  JOIN ruangan r ON r.id = jt.ruangan_id
                  WHERE jt.id = ? AND jt.film_id = ?
+                   AND jt.deleted_at IS NULL
                    AND (jt.tanggal > CURDATE() OR (jt.tanggal = CURDATE() AND jt.jam_mulai > CURTIME()))
                  FOR UPDATE'
             );
@@ -137,6 +138,7 @@ class Booking
              FROM jadwal_tayang jt
              JOIN ruangan r ON r.id = jt.ruangan_id
              WHERE jt.film_id = ? AND jt.id = ?
+               AND jt.deleted_at IS NULL
                AND (jt.tanggal > CURDATE() OR (jt.tanggal = CURDATE() AND jt.jam_mulai > CURTIME()))'
         );
         $stmt->execute([$filmId, $showtimeId]);

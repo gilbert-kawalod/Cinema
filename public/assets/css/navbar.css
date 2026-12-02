@@ -1,7 +1,18 @@
+:root {
+    --site-header-height: 64px;
+}
+
 .site-header {
-    position: relative;
-    z-index: 2;
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 20;
     background: #0b418f;
+}
+
+body:not(.auth-layout) {
+    padding-top: var(--site-header-height);
 }
 
 .navbar-inner {
@@ -136,6 +147,10 @@
 }
 
 @media (max-width: 680px) {
+    :root {
+        --site-header-height: 68px;
+    }
+
     .navbar-inner {
         justify-content: space-between;
         width: calc(100% - 32px);

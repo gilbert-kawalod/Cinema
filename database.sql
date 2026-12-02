@@ -92,8 +92,11 @@ CREATE TABLE jadwal_tayang (
   tanggal     DATE          NOT NULL,
   jam_mulai   TIME          NOT NULL,
   harga       DECIMAL(10,2) NOT NULL,
+  deleted_at  DATETIME      NULL,
+  active_slot TINYINT GENERATED ALWAYS AS (IF(deleted_at IS NULL, 1, NULL)) STORED,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_jadwal_ruangan_waktu (ruangan_id, tanggal, jam_mulai),
+  UNIQUE KEY uq_jadwal_ruangan_waktu (ruangan_id, tanggal, jam_mulai, active_slot),
+  KEY idx_jadwal_deleted_date (deleted_at, tanggal, jam_mulai),
   KEY idx_jadwal_film (film_id),
   CONSTRAINT fk_jadwal_film
     FOREIGN KEY (film_id)    REFERENCES films (id)   ON DELETE RESTRICT ON UPDATE CASCADE,

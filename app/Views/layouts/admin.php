@@ -20,8 +20,14 @@
                 <a href="index.php?page=admin/dashboard"<?= $activePage === 'dashboard' ? ' aria-current="page"' : '' ?>>
                     Dashboard
                 </a>
-                <a href="index.php?page=admin/manage"<?= $activePage === 'manage' ? ' aria-current="page"' : '' ?>>
-                    Kelola Bioskop
+                <a href="index.php?page=admin/films"<?= $activePage === 'films' ? ' aria-current="page"' : '' ?>>
+                    Film
+                </a>
+                <a href="index.php?page=admin/showtimes"<?= $activePage === 'showtimes' ? ' aria-current="page"' : '' ?>>
+                    Jadwal
+                </a>
+                <a href="index.php?page=admin/studios"<?= $activePage === 'studios' ? ' aria-current="page"' : '' ?>>
+                    Studio
                 </a>
                 <a href="index.php?page=admin/bookings"<?= $activePage === 'bookings' ? ' aria-current="page"' : '' ?>>
                     Pemesanan

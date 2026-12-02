@@ -26,6 +26,7 @@ class Film
              FROM jadwal_tayang jt
              JOIN ruangan r ON r.id = jt.ruangan_id
              WHERE jt.film_id = ?
+               AND jt.deleted_at IS NULL
                AND (jt.tanggal > CURDATE() OR (jt.tanggal = CURDATE() AND jt.jam_mulai > CURTIME()))
              ORDER BY jt.tanggal, jt.jam_mulai, r.nama_ruangan'
         );

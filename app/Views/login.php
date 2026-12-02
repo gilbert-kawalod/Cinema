@@ -7,9 +7,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/logindngregister.css">
+    <link rel="stylesheet" href="assets/css/navbar.css?v=<?= filemtime(BASE_PATH . '/public/assets/css/navbar.css') ?>">
+    <link rel="stylesheet" href="assets/css/logindngregister.css?v=<?= filemtime(BASE_PATH . '/public/assets/css/logindngregister.css') ?>">
 </head>
-<body>
+<body class="auth-layout">
+    <?php require BASE_PATH . '/app/Views/layouts/navbar.php'; ?>
+
     <main class="auth-page">
         <section class="auth-card">
             <header class="auth-header">
@@ -40,5 +43,6 @@
             <p class="auth-switch">Belum punya akun? <a href="index.php?page=register">Daftar</a></p>
         </section>
     </main>
+    <script src="assets/js/home.js"></script>
 </body>
 </html>

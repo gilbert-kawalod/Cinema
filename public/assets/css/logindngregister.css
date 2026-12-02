@@ -7,17 +7,23 @@ body {
     min-height: 100vh;
     margin: 0;
     color: #171717;
-    background: #101725;
+    background: #fff;
     font-family: Inter, Arial, Helvetica, sans-serif;
 }
  
 .auth-page {
     display: grid;
     min-height: 100vh;
-    padding: 32px 16px;
+    padding: 96px 16px 32px;
     place-items: center;
 }
  
+.auth-layout .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 20;
+}
+
 .auth-card {
     width: min(100%, 420px);
     padding: 28px;
@@ -171,5 +177,11 @@ body {
  
     .auth-header h1 {
         font-size: 20px;
+    }
+}
+
+@media (max-width: 680px) {
+    .auth-page {
+        padding-top: 100px;
     }
 }

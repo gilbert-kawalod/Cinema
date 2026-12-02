@@ -44,6 +44,18 @@ switch($page) {
         Auth::requireRole('admin');
         (new AdminController)->manage();
         break;
+    case 'admin/films':
+        Auth::requireRole('admin');
+        (new AdminController)->films();
+        break;
+    case 'admin/showtimes':
+        Auth::requireRole('admin');
+        (new AdminController)->showtimes();
+        break;
+    case 'admin/studios':
+        Auth::requireRole('admin');
+        (new AdminController)->studios();
+        break;
     case 'admin/bookings':
         Auth::requireRole('admin');
         (new AdminController)->bookings();

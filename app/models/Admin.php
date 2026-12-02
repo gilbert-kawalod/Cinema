@@ -99,9 +99,496 @@ class Admin
              FROM jadwal_tayang jt
              JOIN films f ON f.id = jt.film_id
              JOIN ruangan r ON r.id = jt.ruangan_id
-             WHERE jt.tanggal = CURDATE()
+             WHERE jt.deleted_at IS NULL AND jt.tanggal = CURDATE()
              ORDER BY jt.jam_mulai, r.nama_ruangan"
         )->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function managementFilms(): array
+    {
+        global $pdo;
+
+        return $pdo->query(
+            'SELECT f.*,
+                    (SELECT COUNT(*) FROM jadwal_tayang jt WHERE jt.film_id = f.id AND jt.deleted_at IS NULL) AS jadwal_count
+             FROM films f
+             ORDER BY f.id DESC'
+        )->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function nowShowingFilms(): array
+    {
+        global $pdo;
+
+        return $pdo->query(
+            "SELECT id, judul
+             FROM films
+             WHERE status = 'now_showing'
+             ORDER BY id DESC"
+        )->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function findManagementFilm(int $filmId): ?array
+    {
+        global $pdo;
+
+        $stmt = $pdo->prepare('SELECT * FROM films WHERE id = ?');
+        $stmt->execute([$filmId]);
+        $film = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $film ?: null;
+    }
+
+    public function saveManagementFilm(array $film, ?int $filmId): string
+    {
+        global $pdo;
+
+        $values = [
+            $film['judul'],
+            $film['sinopsis'],
+            $film['genre'],
+            $film['durasi'],
+            $film['rating_usia'],
+            $film['poster'],
+            $film['banner'],
+            $film['trailer_url'],
+            $film['status'],
+        ];
+
+        if ($filmId === null) {
+            $stmt = $pdo->prepare(
+                'INSERT INTO films (judul, sinopsis, genre, durasi, rating_usia, poster, banner, trailer_url, status)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            );
+            $stmt->execute($values);
+
+            return 'ok';
+        }
+
+        $pdo->beginTransaction();
+        try {
+            $exists = $pdo->prepare('SELECT id FROM films WHERE id = ? FOR UPDATE');
+            $exists->execute([$filmId]);
+            if ($exists->fetchColumn() === false) {
+                $pdo->rollBack();
+                return 'not_found';
+            }
+
+            $values[] = $filmId;
+            $stmt = $pdo->prepare(
+                'UPDATE films
+                 SET judul = ?, sinopsis = ?, genre = ?, durasi = ?, rating_usia = ?,
+                     poster = ?, banner = ?, trailer_url = ?, status = ?
+                 WHERE id = ?'
+            );
+            $stmt->execute($values);
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+
+        return 'ok';
+    }
+
+    public function deleteManagementFilm(int $filmId): string
+    {
+        global $pdo;
+
+        $pdo->beginTransaction();
+        try {
+            $film = $pdo->prepare('SELECT id FROM films WHERE id = ? FOR UPDATE');
+            $film->execute([$filmId]);
+            if ($film->fetchColumn() === false) {
+                $pdo->rollBack();
+                return 'not_found';
+            }
+
+            $showtimes = $pdo->prepare('SELECT id FROM jadwal_tayang WHERE film_id = ? FOR UPDATE');
+            $showtimes->execute([$filmId]);
+            $showtimes->fetchAll(PDO::FETCH_COLUMN);
+
+            $bookings = $pdo->prepare(
+                'SELECT EXISTS (
+                    SELECT 1 FROM pemesanan p
+                    JOIN jadwal_tayang jt ON jt.id = p.jadwal_id
+                    WHERE jt.film_id = ?
+                 ) OR EXISTS (
+                    SELECT 1 FROM detail_pemesanan dp
+                    JOIN jadwal_tayang jt ON jt.id = dp.jadwal_id
+                    WHERE jt.film_id = ?
+                 )'
+            );
+            $bookings->execute([$filmId, $filmId]);
+            if ((bool) $bookings->fetchColumn()) {
+                $pdo->rollBack();
+                return 'has_bookings';
+            }
+
+            $pdo->prepare('DELETE FROM jadwal_tayang WHERE film_id = ?')->execute([$filmId]);
+            $pdo->prepare('DELETE FROM films WHERE id = ?')->execute([$filmId]);
+            $pdo->commit();
+        } catch (PDOException $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            if ($this->mysqlErrorCode($error) === 1451) {
+                return 'in_use';
+            }
+            throw $error;
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+
+        return 'ok';
+    }
+
+    public function softDeleteExpiredShowtimes(): int
+    {
+        global $pdo;
+
+        $stmt = $pdo->prepare(
+            'UPDATE jadwal_tayang
+             SET deleted_at = NOW()
+             WHERE deleted_at IS NULL
+               AND (tanggal < CURDATE() OR (tanggal = CURDATE() AND jam_mulai <= CURTIME()))'
+        );
+        $stmt->execute();
+
+        return $stmt->rowCount();
+    }
+
+    public function managementRooms(): array
+    {
+        global $pdo;
+
+        return $pdo->query(
+            'SELECT r.*,
+                    (SELECT COUNT(*) FROM jadwal_tayang jt WHERE jt.ruangan_id = r.id AND jt.deleted_at IS NULL) AS jadwal_count,
+                    (SELECT COUNT(*) FROM jadwal_tayang jt
+                     WHERE jt.ruangan_id = r.id
+                       AND (jt.deleted_at IS NULL
+                            OR EXISTS (SELECT 1 FROM pemesanan p WHERE p.jadwal_id = jt.id)
+                            OR EXISTS (SELECT 1 FROM detail_pemesanan dp WHERE dp.jadwal_id = jt.id)
+                       )) AS protected_jadwal_count
+             FROM ruangan r
+             ORDER BY r.id DESC'
+        )->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function findManagementRoom(int $roomId): ?array
+    {
+        global $pdo;
+
+        $stmt = $pdo->prepare(
+            'SELECT r.*,
+                    (SELECT COUNT(*) FROM jadwal_tayang jt WHERE jt.ruangan_id = r.id AND jt.deleted_at IS NULL) AS jadwal_count,
+                    (SELECT COUNT(*) FROM jadwal_tayang jt
+                     WHERE jt.ruangan_id = r.id
+                       AND (jt.deleted_at IS NULL
+                            OR EXISTS (SELECT 1 FROM pemesanan p WHERE p.jadwal_id = jt.id)
+                            OR EXISTS (SELECT 1 FROM detail_pemesanan dp WHERE dp.jadwal_id = jt.id)
+                       )) AS protected_jadwal_count
+             FROM ruangan r
+             WHERE r.id = ?'
+        );
+        $stmt->execute([$roomId]);
+        $room = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $room ?: null;
+    }
+
+    public function saveManagementRoom(array $room, ?int $roomId): string
+    {
+        global $pdo;
+
+        if ($roomId === null) {
+            $stmt = $pdo->prepare(
+                'INSERT INTO ruangan (nama_ruangan, jumlah_baris, jumlah_kolom) VALUES (?, ?, ?)'
+            );
+            $stmt->execute([$room['nama_ruangan'], $room['jumlah_baris'], $room['jumlah_kolom']]);
+
+            return 'ok';
+        }
+
+        $pdo->beginTransaction();
+        try {
+            $current = $pdo->prepare('SELECT jumlah_baris, jumlah_kolom FROM ruangan WHERE id = ? FOR UPDATE');
+            $current->execute([$roomId]);
+            $dimensions = $current->fetch(PDO::FETCH_ASSOC);
+            if (!$dimensions) {
+                $pdo->rollBack();
+                return 'not_found';
+            }
+
+            if (
+                (int) $dimensions['jumlah_baris'] !== $room['jumlah_baris']
+                || (int) $dimensions['jumlah_kolom'] !== $room['jumlah_kolom']
+            ) {
+                $showtimes = $pdo->prepare(
+                    'SELECT 1 FROM jadwal_tayang jt
+                     WHERE jt.ruangan_id = ?
+                       AND (jt.deleted_at IS NULL
+                            OR EXISTS (SELECT 1 FROM pemesanan p WHERE p.jadwal_id = jt.id)
+                            OR EXISTS (SELECT 1 FROM detail_pemesanan dp WHERE dp.jadwal_id = jt.id))
+                     LIMIT 1'
+                );
+                $showtimes->execute([$roomId]);
+                if ($showtimes->fetchColumn() !== false) {
+                    $pdo->rollBack();
+                    return 'has_showtimes';
+                }
+            }
+
+            $stmt = $pdo->prepare(
+                'UPDATE ruangan SET nama_ruangan = ?, jumlah_baris = ?, jumlah_kolom = ? WHERE id = ?'
+            );
+            $stmt->execute([$room['nama_ruangan'], $room['jumlah_baris'], $room['jumlah_kolom'], $roomId]);
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+
+        return 'ok';
+    }
+
+    public function deleteManagementRoom(int $roomId): string
+    {
+        global $pdo;
+
+        $pdo->beginTransaction();
+        try {
+            $room = $pdo->prepare('SELECT id FROM ruangan WHERE id = ? FOR UPDATE');
+            $room->execute([$roomId]);
+            if ($room->fetchColumn() === false) {
+                $pdo->rollBack();
+                return 'not_found';
+            }
+
+            $protected = $pdo->prepare(
+                'SELECT 1 FROM jadwal_tayang jt
+                 WHERE jt.ruangan_id = ?
+                   AND (jt.deleted_at IS NULL
+                        OR EXISTS (SELECT 1 FROM pemesanan p WHERE p.jadwal_id = jt.id)
+                        OR EXISTS (SELECT 1 FROM detail_pemesanan dp WHERE dp.jadwal_id = jt.id))
+                 LIMIT 1'
+            );
+            $protected->execute([$roomId]);
+            if ($protected->fetchColumn() !== false) {
+                $pdo->rollBack();
+                return 'in_use';
+            }
+
+            $pdo->prepare('DELETE FROM jadwal_tayang WHERE ruangan_id = ?')->execute([$roomId]);
+            $pdo->prepare('DELETE FROM ruangan WHERE id = ?')->execute([$roomId]);
+            $pdo->commit();
+        } catch (PDOException $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            if ($this->mysqlErrorCode($error) === 1451) {
+                return 'in_use';
+            }
+            throw $error;
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+
+        return 'ok';
+    }
+
+    public function managementShowtimes(?string $date = null): array
+    {
+        global $pdo;
+
+        $dateCondition = $date === null ? '' : 'AND jt.tanggal = ?';
+        $stmt = $pdo->prepare(
+            'SELECT jt.id, jt.film_id, jt.ruangan_id, jt.tanggal, jt.jam_mulai, jt.harga,
+                    f.judul, r.nama_ruangan,
+                    (SELECT COUNT(*) FROM pemesanan p WHERE p.jadwal_id = jt.id) AS booking_count
+             FROM jadwal_tayang jt
+             JOIN films f ON f.id = jt.film_id
+             JOIN ruangan r ON r.id = jt.ruangan_id
+             WHERE jt.deleted_at IS NULL
+               AND (jt.tanggal > CURDATE() OR (jt.tanggal = CURDATE() AND jt.jam_mulai > CURTIME()))
+             ' . $dateCondition . '
+             ORDER BY jt.tanggal, jt.jam_mulai, jt.id'
+        );
+        $stmt->execute($date === null ? [] : [$date]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function findManagementShowtime(int $showtimeId): ?array
+    {
+        global $pdo;
+
+        $stmt = $pdo->prepare('SELECT * FROM jadwal_tayang WHERE id = ? AND deleted_at IS NULL');
+        $stmt->execute([$showtimeId]);
+        $showtime = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $showtime ?: null;
+    }
+
+    public function saveManagementShowtime(array $showtime, ?int $showtimeId): string
+    {
+        global $pdo;
+
+        if (!$this->isUpcomingShowtime($showtime['tanggal'], $showtime['jam_mulai'])) {
+            return 'past';
+        }
+
+        if ($showtimeId === null) {
+            try {
+                $stmt = $pdo->prepare(
+                    "INSERT INTO jadwal_tayang (film_id, ruangan_id, tanggal, jam_mulai, harga)
+                     SELECT f.id, ?, ?, ?, ?
+                     FROM films f
+                     WHERE f.id = ? AND f.status = 'now_showing'"
+                );
+                $stmt->execute([
+                    $showtime['ruangan_id'],
+                    $showtime['tanggal'],
+                    $showtime['jam_mulai'],
+                    $showtime['harga'],
+                    $showtime['film_id'],
+                ]);
+                if ($stmt->rowCount() === 0) {
+                    return 'film_not_showing';
+                }
+            } catch (PDOException $error) {
+                $result = $this->showtimeWriteError($error);
+                if ($result !== null) {
+                    return $result;
+                }
+                throw $error;
+            }
+
+            return 'ok';
+        }
+
+        $pdo->beginTransaction();
+        try {
+            $exists = $pdo->prepare('SELECT id FROM jadwal_tayang WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+            $exists->execute([$showtimeId]);
+            if ($exists->fetchColumn() === false) {
+                $pdo->rollBack();
+                return 'not_found';
+            }
+
+            $bookings = $pdo->prepare('SELECT 1 FROM pemesanan WHERE jadwal_id = ? LIMIT 1');
+            $bookings->execute([$showtimeId]);
+            if ($bookings->fetchColumn() !== false) {
+                $pdo->rollBack();
+                return 'has_bookings';
+            }
+
+            $stmt = $pdo->prepare(
+                'UPDATE jadwal_tayang
+                 SET film_id = ?, ruangan_id = ?, tanggal = ?, jam_mulai = ?, harga = ?
+                 WHERE id = ?'
+            );
+            $stmt->execute([
+                $showtime['film_id'],
+                $showtime['ruangan_id'],
+                $showtime['tanggal'],
+                $showtime['jam_mulai'],
+                $showtime['harga'],
+                $showtimeId,
+            ]);
+            $pdo->commit();
+        } catch (PDOException $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            $result = $this->showtimeWriteError($error);
+            if ($result !== null) {
+                return $result;
+            }
+            throw $error;
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+
+        return 'ok';
+    }
+
+    private function isUpcomingShowtime(string $date, string $time): bool
+    {
+        global $pdo;
+
+        $stmt = $pdo->prepare(
+            'SELECT (? > CURDATE() OR (? = CURDATE() AND ? > CURTIME()))'
+        );
+        $stmt->execute([$date, $date, $time]);
+
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public function deleteManagementShowtime(int $showtimeId): string
+    {
+        global $pdo;
+
+        $pdo->beginTransaction();
+        try {
+            $showtime = $pdo->prepare(
+                'SELECT id FROM jadwal_tayang WHERE id = ? AND deleted_at IS NULL FOR UPDATE'
+            );
+            $showtime->execute([$showtimeId]);
+            if ($showtime->fetchColumn() === false) {
+                $pdo->rollBack();
+                return 'not_found';
+            }
+
+            $dependencies = $pdo->prepare(
+                'SELECT EXISTS (SELECT 1 FROM pemesanan WHERE jadwal_id = ?)
+                      OR EXISTS (SELECT 1 FROM detail_pemesanan WHERE jadwal_id = ?)'
+            );
+            $dependencies->execute([$showtimeId, $showtimeId]);
+            if ((bool) $dependencies->fetchColumn()) {
+                $pdo->rollBack();
+                return 'in_use';
+            }
+
+            $pdo->prepare('UPDATE jadwal_tayang SET deleted_at = NOW() WHERE id = ?')
+                ->execute([$showtimeId]);
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+
+        return 'ok';
+    }
+
+    private function showtimeWriteError(PDOException $error): ?string
+    {
+        return match ($this->mysqlErrorCode($error)) {
+            1062 => 'conflict',
+            1452 => 'invalid_reference',
+            default => null,
+        };
+    }
+
+    private function mysqlErrorCode(PDOException $error): int
+    {
+        return (int) ($error->errorInfo[1] ?? 0);
     }
 
     public function recentBookings(int $limit = 6): array
