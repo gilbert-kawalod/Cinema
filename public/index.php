@@ -48,6 +48,10 @@ switch($page) {
         Auth::requireRole('admin');
         (new AdminController)->bookings();
         break;
+    case 'admin/booking-cancel':
+        Auth::requireRole('admin');
+        (new AdminController)->cancelBooking();
+        break;
     case 'booking':
         Auth::requireLogin();
         (new BookingController)->index();
