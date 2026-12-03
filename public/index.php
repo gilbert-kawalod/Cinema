@@ -22,6 +22,12 @@ require BASE_PATH . '/app/Controller/BookingController.php';
  
 $page = $_GET['page'] ?? ('login');
  
+if ($page === 'login' && Auth::check()) {
+    $destination = ($_SESSION['user']['role'] ?? '') === 'admin' ? 'admin/dashboard' : 'home';
+    header('Location: ' . APP_BASE_URL . '/' . $destination);
+    exit;
+}
+
 switch($page) {
     case 'login':
         (new AuthController)->showLogin();
